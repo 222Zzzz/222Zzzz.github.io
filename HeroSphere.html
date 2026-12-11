@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geometric Sphere — Swiss × Bauhaus</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #FFFFFF; }
+  canvas { display: block; }
+
+  /* 前景 Hero 文字 */
+  .hero-overlay {
+    position: fixed; inset: 0; z-index: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    pointer-events: none; text-align: center; padding: 24px;
+    mix-blend-mode: multiply;
+  }
+  .hero-overlay h1 {
+    font-family: "Helvetica Neue", "Arial Black", sans-serif;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 800; letter-spacing: -0.02em;
+    color: #0047B8; text-transform: uppercase; line-height: 1.1; margin-bottom: 8px;
+  }
+  .hero-overlay p {
+    font-family: "Helvetica Neue", "Segoe UI", sans-serif;
+    font-size: clamp(0.75rem, 1.2vw, 0.9rem);
+    font-weight: 500; letter-spacing: 0.2em;
+    color: #888; text-transform: uppercase;
+  }
+  .dot { display: inline-block; width: 7px; height: 7px; background: #FF2D2D; margin: 0 5px; vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<div class="hero-overlay">
+  <h1>SONNY<br>BOY</h1>
+  <p><span class="dot"></span> Drag to explore &nbsp;·&nbsp; Swiss &nbsp;·&nbsp; Bauhaus &nbsp;·&nbsp; Minimal <span class="dot"></span></p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.10.0/p5.min.js"></script>
+<script>
+// ============================================================
+// 参考 p5.js 官方 orbitControl 球体示例结构
+// 替换 box() → 几何造型 · Swiss 配色
+// ============================================================
+
+// 品牌配色
+const CLR = ['#0047B8','#0047B8','#0047B8','#0047B8','#0047B8','#0047B8','#0047B8',
+             '#6EC6FF','#6EC6FF',
+             '#FFFFFF',
+             '#FF2D2D'];
+
+// ── 预生成单元数据 ────────────────────────────────────────
+let units = [];  // [{ type, color, p1, p2 }]
+
+function makeUnit() {
+  let t = floor(random(6));
+  let color = CLR[floor(random(CLR.length))];
+  let p1, p2;
+  switch (t) {
+    case 0: case 1:  // 圆 ~50%
+      p1 = p2 = random(8, 20);
+      break;
+    case 2:  // 矩形 ~17%
+      p1 = random(12, 26);
+      p2 = random(4, 9);
+      break;
+    case 3:  // 胶囊 ~8%
+      p1 = random(14, 30);
+      p2 = random(5, 8);
+      break;
+    case 4:  // 三角 ~8%
+      p1 = p2 = random(12, 24);
+      break;
+    case 5:  // 十字 ~8%
+      p1 = random(14, 22);
+      p2 = p1 * 0.3;
+      break;
+  }
+  return { type: t, color: color, p1: p1, p2: p2 };
+}
+
+// ── 绘制已生成的单元 ──────────────────────────────────────
+function drawUnit(u) {
+  noStroke();
+  fill(u.color);
+  switch (u.type) {
+    case 0: case 1:
+      ellipse(0, 0, u.p1, u.p2);
+      break;
+    case 2:
+      rectMode(CENTER);
+      rect(0, 0, u.p1, u.p2);
+      break;
+    case 3:
+      rectMode(CENTER);
+      rect(0, 0, u.p1 - u.p2, u.p2);
+      ellipse(-u.p1 / 2 + u.p2 / 2, 0, u.p2, u.p2);
+      ellipse( u.p1 / 2 - u.p2 / 2, 0, u.p2, u.p2);
+      break;
+    case 4:
+      triangle(0, -u.p1/2, -u.p1/2, u.p1/2, u.p1/2, u.p1/2);
+      break;
+    case 5:
+      rectMode(CENTER);
+      rect(0, 0, u.p1, u.p2);
+      rect(0, 0, u.p2, u.p1);
+      break;
+  }
+}
+
+// ── p5 ────────────────────────────────────────────────────
+function setup() {
+  createCanvas(windowWidth, windowHeight, WEBGL);
+  angleMode(DEGREES);
+
+  // 预生成：确定每个位置放什么 → 不再每帧随机闪烁
+  let R = 280;
+  let step = 22;
+  for (let zAngle = 0; zAngle < 180; zAngle += step) {
+    for (let xAngle = 0; xAngle < 360; xAngle += step) {
+      units.push({
+        za: zAngle,
+        xa: xAngle,
+        u: makeUnit(),
+      });
+    }
+  }
+}
+
+function draw() {
+  background('#FFFFFF');
+  orbitControl();
+
+  let R = 280;
+  for (let i = 0; i < units.length; i++) {
+    let item = units[i];
+    push();
+    rotateZ(item.za);
+    rotateX(item.xa);
+    translate(0, R, 0);
+    drawUnit(item.u);
+    pop();
+  }
+}
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
+}
+</script>
+</body>
+</html>

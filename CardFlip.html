@@ -1,0 +1,4503 @@
+漂流少年测验网站开发咨询
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>漂流少年 · 哲学测验</title>
+<style>
+/* ============================================================
+   全局 — Swiss · Bauhaus · Editorial
+   深蓝 #0047B8 / 浅蓝 #6EC6FF / 白 / 红 #FF2D2D
+   ============================================================ */
+:root {
+  --bg: #FFFFFF;
+  --bg-dark: #0d0d0d;
+  --text: #1a1a1a;
+  --text-light: #f0f0f0;
+  --accent: #0047B8;
+  --accent-light: #6EC6FF;
+  --red: #FF2D2D;
+  --white: #ffffff;
+  --font-heading: "Helvetica Neue", "Arial Black", "Hiragino Sans", sans-serif;
+  --font-body: "Helvetica Neue", "Segoe UI", "Hiragino Sans", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+body {
+  background: var(--bg);
+  overflow-x: hidden;
+  position: relative;
+  min-height: 100vh;
+}
+
+/* 全屏容器 */
+.screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 2rem 1.5rem;
+}
+
+/* ============================================================
+   入口按钮屏幕
+   ============================================================ */
+#entry-screen {
+  background: transparent;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.entry-btn {
+  background: #0047B8;
+  border: 2px solid #0047B8;
+  color: #FFFFFF;
+  font-size: clamp(1rem, 2.5vw, 1.3rem);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 14px 52px;
+  border-radius: 0;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  min-width: 180px;
+  min-height: 48px;
+}
+
+.entry-btn:hover {
+  background: #FFFFFF;
+  color: #0047B8;
+  border-color: #0047B8;
+}
+
+.entry-btn:active {
+  transform: scale(0.97);
+}
+
+.entry-btn.fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ============================================================
+   Canvas 动画屏幕
+   ============================================================ */
+#animation-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--bg);
+  display: none;
+}
+
+#animation-screen.active {
+  display: block;
+}
+
+#animation-screen canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#animation-screen.fading canvas {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+/* ============================================================
+   简介区（第二屏）
+   ============================================================ */
+#screen-2 {
+  background: transparent;
+  justify-content: center;
+  gap: 2.5rem;
+  display: none;
+}
+
+#screen-2.active {
+  display: flex;
+}
+
+.intro-section {
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+  transition: opacity 0.3s ease;
+}
+
+.intro-title {
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  margin-bottom: 2rem;
+}
+
+.intro-body {
+  font-size: 1rem;
+  line-height: 1.8;
+  opacity: 0.75;
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.intro-body em {
+  font-style: normal;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.intro-divider {
+  width: 60%;
+  max-width: 360px;
+  height: 0;
+  border: none;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.1);
+  margin: 0 auto;
+}
+
+.btn-start-quiz {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #0047B8;
+  color: #FFFFFF;
+  border: 2px solid #0047B8;
+  border-radius: 0;
+  padding: 12px 32px;
+  font-size: 1.15rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  min-height: 52px;
+  min-width: 200px;
+}
+
+.btn-start-quiz:hover {
+  background: #FFFFFF;
+  color: #0047B8;
+}
+
+.btn-start-quiz:active {
+  transform: scale(0.97);
+}
+
+.intro-section.fading,
+.intro-divider.fading,
+.btn-start-quiz.fading {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* ============================================================
+   测验区（第三屏）
+   ============================================================ */
+#screen-3 {
+  background: transparent;
+  justify-content: center;
+  gap: 2.5rem;
+  display: none;
+}
+
+#screen-3.active {
+  display: flex;
+}
+
+.quiz-section {
+  max-width: 640px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  transition: opacity 0.2s ease;
+}
+
+.quiz-section.fading {
+  opacity: 0;
+}
+
+.quiz-progress {
+  font-size: 0.8rem;
+  opacity: 0.4;
+  letter-spacing: 0.1em;
+}
+
+.quiz-question {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.7;
+  text-align: center;
+  min-height: 3.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+
+.quiz-option {
+  display: block;
+  width: 100%;
+  background: #111111;
+  color: var(--text);
+  border: 1px solid #333333;
+  border-radius: 0;
+  padding: 12px 20px;
+  font-size: 1rem;
+  font-family: var(--font-body);
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.6;
+  transition: border-color 0.25s, background 0.25s, transform 0.2s, opacity 0.2s;
+  min-height: 48px;
+  letter-spacing: 0.02em;
+}
+
+.quiz-option:hover {
+  border-color: #666666;
+  background: #1a1a1a;
+  
+}
+
+.quiz-option:active {
+  transform: translateY(1px);
+  transition: transform 0.05s;
+}
+
+.quiz-option.disabled {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.quiz-options.all-disabled .quiz-option {
+  pointer-events: none;
+}
+
+/* ============================================================
+   结果展示区（第四屏）
+   ============================================================ */
+#screen-4 {
+  background: transparent;
+  gap: 1.5rem;
+  padding-top: 3rem;
+  padding-bottom: 2rem;
+  display: none;
+}
+
+#screen-4.active {
+  display: flex;
+}
+
+.result-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  max-width: 300px;
+  width: 100%;
+  padding: 1.5rem 1.25rem;
+  background: #0a0a0a;
+  border: 1px solid #222222;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+\.result-avatar { border-radius: 50%;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.result-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #444444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #aaaaaa;
+  user-select: none;
+}
+
+.result-name {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.result-school {
+  font-size: 1rem;
+  color: #aaaaaa;
+  letter-spacing: 0.1em;
+  text-align: center;
+  margin-top: -0.5rem;
+}
+
+.result-summary {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  text-align: center;
+  opacity: 0.8;
+  max-width: 340px;
+}
+
+.result-description {
+  font-size: 0.85rem;
+  line-height: 1.9;
+  text-align: justify;
+  opacity: 0.6;
+  max-width: 500px;
+  width: 100%;
+}
+
+.result-buttons {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.result-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 0;
+  padding: 0.75rem 1.75rem;
+  font-size: 0.9rem;
+  font-family: var(--font-body);
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all 0.3s;
+  min-width: 120px;
+  min-height: 48px;
+}
+
+.result-btn:hover {
+  border-color: rgba(255,255,255,0.7);
+  background: rgba(255,255,255,0.08);
+}
+
+/* ============================================================
+   其他漂流者列表
+   ============================================================ */
+.other-drifters {
+  max-width: 500px;
+  width: 100%;
+  text-align: center;
+  margin-top: 0.5rem;
+}
+
+.other-drifters-label {
+  font-size: 0.75rem;
+  opacity: 0.4;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.75rem;
+}
+
+.drifters-scroll {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem 0.25rem;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+
+.drifters-scroll::-webkit-scrollbar { display: none; }
+
+.drifter-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+  min-width: 64px;
+}
+
+.drifter-item:hover {
+  
+}
+
+.drifter-item-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid transparent;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.drifter-item-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.drifter-item.current .drifter-item-avatar {
+  border-color: #ffffff;
+  box-shadow: none;
+}
+
+.drifter-item-name {
+  font-size: 0.7rem;
+  opacity: 0.5;
+  letter-spacing: 0.05em;
+  transition: opacity 0.3s;
+}
+
+.drifter-item.current .drifter-item-name {
+  opacity: 1;
+}
+
+.drifter-detail {
+  max-width: 460px;
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  background: #0a0a0a;
+  border: 1px solid #222;
+  border-radius: 0;
+  text-align: left;
+  animation: fadeInDetail 0.25s ease;
+}
+
+@keyframes fadeInDetail {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.drifter-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.drifter-detail-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.drifter-detail-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.drifter-detail-name {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.drifter-detail-school {
+  font-size: 0.75rem;
+  color: #888;
+  margin-top: 0.15rem;
+}
+
+.drifter-detail-desc {
+  font-size: 0.8rem;
+  line-height: 1.8;
+  opacity: 0.6;
+  text-align: justify;
+}
+
+/* ============================================================
+   模态框
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 1.5rem;
+  animation: fadeInDetail 0.2s ease;
+}
+
+.modal-card {
+  background: #0a0a0a;
+  border: 1px solid #222;
+  border-radius: 0;
+  padding: 2rem;
+  max-width: 440px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  position: relative;
+  box-shadow: none;
+}
+
+.modal-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 1rem;
+  background: transparent;
+  border: none;
+  color: #888;
+  font-size: 1.5rem;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s;
+  font-family: var(--font-body);
+  line-height: 1;
+}
+
+.modal-close:hover { color: rgba(255,255,255,0.9); }
+
+.modal-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.modal-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.modal-name {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.modal-school {
+  font-size: 0.8rem;
+  color: #888;
+  letter-spacing: 0.1em;
+  margin-top: -0.5rem;
+}
+
+.modal-summary {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  text-align: center;
+  opacity: 0.8;
+}
+
+.modal-description {
+  font-size: 0.82rem;
+  line-height: 1.85;
+  text-align: justify;
+  opacity: 0.6;
+  width: 100%;
+}
+
+/* ============================================================
+   分享卡片（屏幕外）
+   ============================================================ */
+#share-card {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 500px;
+  padding: 20px;
+  background: #000000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-body);
+  color: #ffffff;
+}
+
+#share-card .sc-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+#share-card .sc-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#share-card .sc-placeholder {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #444444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #aaaaaa;
+}
+
+#share-card .sc-name {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+#share-card .sc-school {
+  font-size: 0.78rem;
+  opacity: 0.5;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+
+#share-card .sc-summary {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  text-align: center;
+  opacity: 0.85;
+  max-width: 420px;
+}
+
+/* ============================================================
+   响应式
+   ============================================================ */
+@media (max-width: 480px) {
+  .screen { padding: 1.5rem 1rem; }
+  .intro-title { font-size: 1.5rem; }
+  .intro-body { font-size: 0.9rem; }
+  .btn-start-quiz { padding: 10px 28px; font-size: 1.05rem; }
+  .quiz-question { font-size: 1.1rem; }
+  .quiz-option { font-size: 0.9rem; padding: 10px 16px; }
+  .result-card { padding: 1.5rem 1.25rem; }
+  .result-name { font-size: 1.6rem; }
+  .result-summary { font-size: 0.95rem; }
+  .result-description { font-size: 0.8rem; }
+  .modal-card { padding: 1.5rem 1.25rem; }
+  .drifters-scroll { justify-content: flex-start; }
+  .drifter-item-avatar { width: 40px; height: 40px; }
+  .drifter-item-name { font-size: 0.65rem; }
+  .entry-btn { padding: 12px 44px; font-size: 1.1rem; }
+}
+
+/* ============================================================
+   导航栏
+   ============================================================ */
+#main-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: rgba(255,255,255,0.92);
+  border-bottom: 2px solid #0047B8;
+  display: flex;
+  justify-content: center;
+  gap: clamp(1rem, 4vw, 3rem);
+  padding: 14px 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+#main-nav.visible { opacity: 1; pointer-events: auto; }
+#main-nav a {
+  color: #1a1a1a;
+  text-decoration: none;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color 0.3s;
+}
+#main-nav a:hover { color: #0047B8; }
+
+/* ============================================================
+   Screen 5 — 探索区
+   ============================================================ */
+#screen-5 {
+  display: none;
+  padding: 0;
+  gap: 0;
+  background: var(--bg);
+}
+
+/* Hero — 封面主视觉 */
+.hero-section {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: #FFFFFF;
+  position: relative;
+  overflow: hidden;
+}
+#p5-hero {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+#p5-hero canvas {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.hero-overlay {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  pointer-events: none;
+}
+.hero-title {
+  font-family: "Helvetica Neue", "Arial Black", sans-serif;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #0047B8;
+  text-transform: uppercase;
+  line-height: 1.05;
+  margin-bottom: 12px;
+}
+.hero-sub {
+  font-family: "Helvetica Neue", "Segoe UI", sans-serif;
+  font-size: clamp(0.85rem, 1.3vw, 1rem);
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  color: #888;
+  text-transform: uppercase;
+}
+.hero-hint {
+  margin-top: 8px;
+  font-family: "Helvetica Neue", "Segoe UI", sans-serif;
+  font-size: clamp(0.7rem, 1vw, 0.8rem);
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  color: #bbb;
+  text-transform: uppercase;
+  animation: hintPulse 2s ease-in-out infinite;
+}
+@keyframes hintPulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+.hero-enter-btn {
+  position: absolute;
+  bottom: -100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: transparent;
+  border: 1.5px solid #0047B8;
+  color: #0047B8;
+  font-family: var(--font-heading);
+  font-size: clamp(0.8rem, 1.3vw, 0.95rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 12px 32px;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 5;
+  transition: all 0.3s ease;
+}
+.hero-enter-btn:hover {
+  background: #0047B8;
+  color: #FFFFFF;
+}
+.hero-enter-btn.hidden { opacity: 0; pointer-events: none; }
+
+/* 漂流进度条 */
+.drift-progress {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 999;
+  height: 3px;
+  background: rgba(0,0,0,0.06);
+}
+.drift-progress-bar {
+  height: 100%;
+  background: #0047B8;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.drift-progress-label {
+  position: absolute;
+  bottom: 8px; right: 16px;
+  font-family: "Helvetica Neue", "Arial Black", sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: #ccc;
+  text-transform: uppercase;
+}
+.drift-progress-label em { color: #0047B8; font-style: normal; }
+
+/* 开屏 */
+.splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.8s ease;
+}
+.splash-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.splash-title {
+  font-family: "Helvetica Neue", "Arial Black", sans-serif;
+  font-size: clamp(4rem, 11vw, 8rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #0047B8;
+  text-transform: uppercase;
+  line-height: 1.05;
+  text-align: center;
+  margin-bottom: 24px;
+}
+.splash-hint {
+  font-family: "Helvetica Neue", "Segoe UI", sans-serif;
+  font-size: clamp(0.8rem, 1.1vw, 0.95rem);
+  font-weight: 400;
+  letter-spacing: 0.25em;
+  color: #bbb;
+  text-transform: uppercase;
+}
+  margin-top: 36px;
+  font-family: "Helvetica Neue", "Segoe UI", sans-serif;
+  font-size: clamp(0.7rem, 0.9vw, 0.8rem);
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: #ccc;
+  text-transform: uppercase;
+  animation: hintPulse 2s ease-in-out infinite;
+}
+
+/* 首页分段渐入 */
+.landing-section {
+  transition: opacity 0.8s ease;
+}
+.landing-section.hidden-init {
+  opacity: 0;
+}
+
+/* 角色卡片区 */
+.characters-section {
+  padding: 80px 24px;
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+}
+.section-title {
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  margin-bottom: 48px;
+  color: #0047B8;
+}
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 28px;
+}
+.char-card {
+  background: #FFFFFF;
+  border: 1px solid #e0e0e0;
+  border-radius: 0;
+  padding: 32px 20px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.2s;
+}
+.char-card:hover {
+  border-color: var(--accent);
+  transform: scale(1.03);
+}
+.char-card-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  margin: 0 auto 16px;
+  overflow: hidden;
+  background: #e0e0e0;
+}
+.char-card-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.char-card-name {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+  color: #1a1a1a;
+}
+.char-card-desc {
+  font-size: 0.78rem;
+  color: #999;
+  line-height: 1.5;
+}
+
+/* 画廊区 */
+/* 粉丝互动区 */
+.fan-section {
+  padding: 80px 24px 100px;
+  max-width: 700px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+.quote-box {
+  background: #FFFFFF;
+  border: 1px solid #e0e0e0;
+  border-radius: 0;
+  padding: 36px 28px;
+  text-align: center;
+}
+.quote-text {
+  font-family: var(--font-heading);
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  min-height: 2.5em;
+  transition: opacity 0.25s;
+}
+.quote-btn {
+  margin-top: 20px;
+  background: transparent;
+  color: #888;
+  border: 1px solid #ccc;
+  border-radius: 0;
+  padding: 10px 28px;
+  font-size: 0.85rem;
+  font-family: var(--font-body);
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  transition: all 0.3s ease;
+}
+.quote-btn:hover {
+  color: #0047B8;
+  border-color: #0047B8;
+  background: transparent;
+}
+.counter-box {
+  text-align: center;
+}
+.counter-number {
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  color: #1a1a1a;
+  margin-bottom: 8px;
+}
+.counter-label {
+  font-size: 0.8rem;
+  color: #aaa;
+  letter-spacing: 0.08em;
+  margin-bottom: 20px;
+}
+.counter-btn {
+  background: transparent;
+  color: #888;
+  border: 1px solid #ccc;
+  border-radius: 0;
+  padding: 10px 32px;
+  font-size: 0.9rem;
+  font-family: var(--font-body);
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  transition: all 0.3s ease;
+}
+.counter-btn:hover {
+  color: #0047B8;
+  border-color: #0047B8;
+  background: rgba(255,255,255,0.06);
+  
+}
+
+/* 关于区 */
+.about-section {
+  padding: 80px 24px 120px;
+  max-width: 600px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+.about-text {
+  font-size: 0.9rem;
+  line-height: 2;
+  color: #888;
+  letter-spacing: 0.04em;
+}
+
+/* ============================================================
+   哲学测试 CTA 区
+   ============================================================ */
+.quiz-cta-section {
+  padding: 100px 24px;
+  text-align: center;
+  background: #0047B8;
+}
+.quiz-cta-section .section-title { color: #FFFFFF; }
+.quiz-cta-desc { color: rgba(255,255,255,0.85); }
+.quiz-cta-desc {
+  font-size: 1rem;
+  color: rgba(255,255,255,0.8);
+  margin-bottom: 36px;
+  letter-spacing: 0.04em;
+  line-height: 1.7;
+}
+
+/* ============================================================
+   测验覆盖层
+   ============================================================ */
+.quiz-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: none;
+  background: #FFFFFF;
+  color: #1a1a1a;
+  overflow-y: auto;
+}
+.quiz-overlay.active {
+  display: block;
+}
+
+.quiz-overlay .screen {
+  min-height: 100vh;
+  background: #FFFFFF;
+  color: #1a1a1a;
+}
+
+/* 返回首页按钮 */
+#btn-restart {
+  /* 复用 .result-btn */
+}
+
+/* ============================================================
+   角色详情弹窗（左文右图）
+   ============================================================ */
+.char-detail-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255,255,255,0.95);
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: fadeInDetail 0.2s ease;
+}
+.char-detail-card {
+  display: flex;
+  gap: 36px;
+  max-width: 680px;
+  width: 100%;
+  background: #FFFFFF;
+  border: 2px solid #e0e0e0;
+  border-radius: 0;
+  padding: 36px;
+  position: relative;
+}
+.char-detail-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.char-detail-left .char-detail-name {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #1a1a1a;
+}
+.char-detail-left .char-detail-school {
+  font-size: 0.85rem;
+  color: #0047B8;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+.char-detail-left .char-detail-summary {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #444;
+  margin-top: 8px;
+}
+.char-detail-left .char-detail-desc {
+  font-size: 0.82rem;
+  line-height: 1.85;
+  color: #888;
+  margin-top: 4px;
+}
+.char-detail-right {
+  flex-shrink: 0;
+  width: 150px;
+  display: flex;
+  align-items: flex-start;
+}
+.char-detail-avatar {
+  width: 150px;
+  height: 150px;
+  border-radius: 0;
+  overflow: hidden;
+  background: #e0e0e0;
+}
+.char-detail-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.char-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.05);
+  border: none;
+  color: #888;
+  font-size: 1.8rem;
+  cursor: pointer;
+  z-index: 10002;
+  width: 48px;
+  height: 72px;
+  transition: background 0.2s, color 0.2s;
+}
+.char-nav:hover { background: rgba(0,0,0,0.1); color: #0047B8; }
+.char-prev { left: 8px; }
+.char-next { right: 8px; }
+
+/* 画廊灯箱 */
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(0,0,0,0.95);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.lightbox-overlay.open {
+  display: flex;
+}
+.lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 24px;
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,0.8);
+  font-size: 2.2rem;
+  cursor: pointer;
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+}
+.lightbox-close:hover { color: #fff; }
+.lightbox-img {
+  max-width: 88vw;
+  max-height: 80vh;
+  object-fit: contain;
+  display: block;
+}
+.lightbox-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,0.06);
+  border: none;
+  color: rgba(255,255,255,0.7);
+  font-size: 2rem;
+  cursor: pointer;
+  z-index: 2;
+  width: 56px;
+  height: 88px;
+}
+.lightbox-arrow:hover { background: rgba(255,255,255,0.2); color: #fff; }
+.lightbox-prev { left: 4px; }
+.lightbox-next { right: 4px; }
+.lightbox-counter {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255,255,255,0.5);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+}
+
+@media (max-width: 600px) {
+  .char-detail-card { flex-direction: column-reverse; gap: 20px; padding: 24px; }
+  .char-detail-right { width: 100px; margin: 0 auto; }
+  .char-detail-avatar { width: 100px; height: 100px; border-radius: 50%; }
+}
+
+@media (max-width: 480px) {
+  .char-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .hero-section { min-height: 50vh; }
+  .quiz-cta-section { padding: 72px 20px; }
+}
+
+/* Floating Memories */
+.memories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+}
+.memory-item {
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.4s, transform 0.4s;
+  transform: rotate(var(--r, 0deg)) scale(var(--s, 1));
+}
+.memory-item:nth-child(odd)  { --r: -2deg; --s: 0.9; }
+.memory-item:nth-child(even) { --r: 2deg; --s: 0.95; }
+.memory-item:nth-child(3n)   { --r: -1.5deg; --s: 0.85; }
+.memory-item:nth-child(5n)   { --r: 2.5deg; --s: 0.88; }
+.memory-item:hover {
+  opacity: 1;
+  transform: scale(1.05) rotate(0deg);
+}
+.memory-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ============================================================
+   测验覆盖层 — 白底瑞士风格
+   ============================================================ */
+.quiz-overlay .intro-title { color: #0047B8; }
+.quiz-overlay .intro-body { color: #444; }
+.quiz-overlay .intro-body em { color: #0047B8; }
+.quiz-overlay .intro-divider { border-color: #e0e0e0; }
+.quiz-overlay .quiz-question { color: #1a1a1a; }
+.quiz-overlay .quiz-progress { color: #999; }
+.quiz-overlay .quiz-option { color: #1a1a1a; background: #f8f8f8; border-color: #e0e0e0; }
+.quiz-overlay .quiz-option:hover { border-color: #0047B8; background: #f0f5ff; }
+.quiz-overlay .result-card { background: #f8f8f8; border-color: #e0e0e0; }
+.result-section-title {
+  font-family: "Helvetica Neue", "Arial Black", sans-serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #0047B8;
+  text-align: center;
+  margin-bottom: 28px;
+}
+.quiz-overlay .result-name { color: #1a1a1a; }
+.quiz-overlay .result-school { color: #0047B8; }
+.quiz-overlay .result-summary { color: #444; }
+.quiz-overlay .result-description { color: #666; }
+.result-counter { font-family: "Helvetica Neue", sans-serif; font-size: 0.8rem; color: #888; text-align: center; margin-top: -4px; margin-bottom: 12px; letter-spacing: 0.06em; }
+.quiz-overlay .result-btn { color: #0047B8; border-color: #0047B8; }
+.quiz-overlay .result-btn:hover { background: #0047B8; color: #fff; }
+.quiz-overlay .other-drifters-label { color: #999; }
+.quiz-overlay .drifter-item-name { color: #666; }
+.quiz-overlay .drifter-item.current .drifter-item-name { color: #0047B8; }
+.quiz-overlay .drifter-item.current .drifter-item-avatar { border-color: #0047B8; }
+.quiz-overlay .drifter-detail { background: #f8f8f8; border-color: #e0e0e0; }
+.quiz-overlay .drifter-detail-name { color: #1a1a1a; }
+.quiz-overlay .drifter-detail-school { color: #0047B8; }
+.quiz-overlay .drifter-detail-desc { color: #666; }
+
+/* 四主角插画交互 */
+.illust-section { padding: 80px 24px; max-width: 1100px; width: 100%; margin: 0 auto; }
+.illust-stage { position: relative; width: 100%; aspect-ratio: 16/10; max-height: 600px; overflow: hidden; }
+.illust-bg { width: 100%; height: 100%; object-fit: contain; display: block; }
+.illust-char { position: absolute; cursor: pointer; transition: transform 0.25s ease, filter 0.25s ease, outline 0.25s ease; }
+.illust-char img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+
+/* 希 */
+#char-nozomi  { left: 28%; top: 29%; width: 21%; }
+/* 长良 */
+#char-nagara { left: 16%; top: 30%; width: 13%; }
+/* 瑞穗 */
+#char-mizuho { left: 2%; top: 54%; width: 24%; }
+/* 朝风 */
+#char-asakaze { left: 41%; top: 10%; width: 13%; }
+
+.illust-char:hover { transform: scale(1.03); }
+.illust-char.active {
+  transform: translateX(-6px) scale(1.04);
+  filter:
+    drop-shadow(4px 6px 12px rgba(0,0,0,0.12))
+    brightness(1.05);
+  z-index: 2;
+}
+
+/* 档案卡 */
+.illust-line {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  display: none;
+}
+.illust-line.visible { display: block; }
+.illust-info { display: none; background: #FDFDFC; border: 2px solid #1a1a1a; border-top: 5px solid #0047B8; padding: 24px 24px 20px; margin-top: 28px; max-width: 520px; position: relative; box-shadow: 4px 4px 0 rgba(0,0,0,0.05); }
+.illust-info::before { content: ""; position: absolute; top: -1px; left: 20px; right: 20px; height: 1px; background: #0047B8; }
+.illust-info.visible { display: block; animation: fadeInDetail 0.3s ease; }
+.illust-info-label { font-family: "Courier New", monospace; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.15em; color: #FF2D2D; margin-bottom: 4px; text-transform: uppercase; }
+.illust-info-title { font-family: "Courier New", monospace; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.2em; color: #888; text-transform: uppercase; margin-bottom: 16px; border-bottom: 1px dashed #ddd; padding-bottom: 8px; }
+.illust-info-name { font-family: "Helvetica Neue", "Arial Black", sans-serif; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; color: #1a1a1a; margin-bottom: 4px; }
+.illust-info-school { font-family: "Courier New", monospace; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; color: #0047B8; text-transform: uppercase; margin-bottom: 14px; }
+.illust-info-summary { font-size: 0.9rem; line-height: 1.7; color: #444; margin-bottom: 10px; font-style: italic; }
+.illust-info-desc { font-size: 0.8rem; line-height: 1.8; color: #666; }
+
+@media (max-width: 768px) {
+  .illust-stage { max-height: 360px; }
+}
+
+/* 评论区 — 论坛风格 */
+.comment-section { max-width: 640px; width: 100%; margin: 0 auto; padding: 48px 24px 80px; }
+.comment-title { font-family: "Courier New", monospace; font-size: 1rem; font-weight: 700; letter-spacing: 0.15em; color: #666; margin-bottom: 32px; text-align: left; border-bottom: 2px solid #eee; padding-bottom: 8px; }
+.comment-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 28px; max-height: 360px; overflow-y: auto; font-family: "Courier New", monospace; }
+.comment-item { padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+.comment-item-name { font-size: 0.75rem; font-weight: 700; color: #0047B8; }
+.comment-item-time { font-size: 0.7rem; color: #aaa; }
+.comment-item-text { font-size: 0.85rem; color: #444; line-height: 1.5; margin-top: 2px; }
+.comment-form { display: flex; flex-direction: column; gap: 10px; }
+.comment-input, .comment-textarea { background: #fafafa; border: 1px solid #ddd; color: #1a1a1a; padding: 10px 14px; font-size: 0.85rem; font-family: "Courier New", monospace; border-radius: 0; outline: none; transition: border-color 0.2s; resize: vertical; }
+.comment-input:focus, .comment-textarea:focus { border-color: #0047B8; }
+.comment-submit { align-self: flex-end; background: #0047B8; color: #fff; border: none; padding: 8px 22px; font-size: 0.8rem; font-family: "Courier New", monospace; font-weight: 700; letter-spacing: 0.1em; cursor: pointer; transition: background 0.2s; }
+.comment-submit:hover { background: #0056d6; }
+
+/* DRIFT MAP */
+.drift-map-section { max-width: 780px; width: 100%; margin: 0 auto; padding: 60px 24px 40px; text-align: center; }
+.drift-map-sub { font-family: var(--font-heading); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.15em; color: #888; text-transform: uppercase; margin-top: -20px; margin-bottom: 48px; }
+.drift-total { margin-bottom: 56px; }
+.drift-total-label { display: block; font-family: var(--font-heading); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.3em; color: #666; margin-bottom: 8px; }
+.drift-total-num { font-family: "Courier New", monospace; font-size: clamp(3rem, 8vw, 5.5rem); font-weight: 700; letter-spacing: 0.15em; color: #0047B8; }
+.drift-section-h3 { font-family: var(--font-heading); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.2em; color: #aaa; text-transform: uppercase; margin-bottom: 24px; }
+.drift-star-map { width: 100%; height: 280px; background: #F5F5F5; position: relative; overflow: hidden; margin-bottom: 16px; }
+.drift-star-dot { position: absolute; border-radius: 50%; pointer-events: none; }
+.drift-star-legend { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-bottom: 48px; }
+.drift-legend-item { font-family: var(--font-heading); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; color: #666; text-transform: uppercase; cursor: pointer; }
+.drift-legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.drift-resonance { margin-bottom: 48px; }
+.drift-bars { max-width: 400px; margin: 0 auto; }
+.drift-bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-family: var(--font-heading); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; color: #444; text-transform: uppercase; }
+.drift-bar-name { width: 80px; text-align: right; flex-shrink: 0; }
+.drift-bar-pct { width: 48px; text-align: right; flex-shrink: 0; font-size: 0.7rem; color: #888; }
+.drift-bar-track { flex: 1; height: 8px; background: #eee; }
+.drift-bar-fill { height: 100%; background: #0047B8; transform: scaleX(0); transform-origin: left; }
+.drift-latest-list { max-width: 400px; margin: 0 auto; text-align: left; }
+.drift-latest-item { font-family: "Helvetica Neue", "Segoe UI", sans-serif; font-size: 0.8rem; color: #666; padding: 8px 0; border-bottom: 1px solid #eee; opacity: 0; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+   导航栏（始终可见）
+   ============================================================ -->
+<nav id="main-nav">
+  <a href="#hero">首页</a>
+  <a href="#characters">角色</a>
+  <a href="#quiz-cta">哲学测试</a>
+  <a href="#gallery">画廊</a>
+  <a href="#about">关于</a>
+</nav>
+
+<!-- ============================================================
+   首页 — 滚动式内容区
+   ============================================================ -->
+<main id="landing">
+
+  <!-- 开屏 -->
+  <div class="splash-overlay" id="splash-overlay">
+    <div class="splash-text-wrap">
+      <h1 class="splash-title" id="splash-title">SONNY BOY</h1>
+      <p class="splash-sub">A DRIFTING PHILOSOPHY EXPERIENCE</p>
+    </div>
+  </div>
+
+  </div>
+
+  <!-- Hero -->
+  <section id="hero" class="hero-section">
+    <div id="p5-hero"></div>
+    <div class="hero-overlay" id="hero-overlay">
+      <h1 class="hero-title">SONNY BOY</h1>
+      <p class="hero-sub">世界是观测的产物，而你，是漂流的一员。</p>
+      <p class="hero-hint">↓ 滚轮下滑 &nbsp;·&nbsp; 拖拽旋转球体</p>
+      <button class="hero-enter-btn" id="hero-enter-btn">进入网站</button>
+    </div>
+  </section>
+
+  <!-- 角色卡片区 -->
+  <section id="characters" class="characters-section landing-section hidden-init">
+    <h2 class="section-title">— 观察者档案 —</h2>
+    <div class="char-grid" id="char-grid"></div>
+  </section>
+
+  <!-- 四主角插画交互区 -->
+  <section class="illust-section landing-section hidden-init" id="illust-section">
+    <h2 class="section-title">— 观察者档案 —</h2>
+    <div class="illust-stage" id="illust-stage">
+      <img class="illust-bg" src="./assets/characters/插图png.png" alt="插图背景">
+      <div class="illust-char" id="char-nozomi" data-name="希" data-school="罗盘·意志" data-summary="无论多么困难都绝不放弃。她是所有人的指南针。" data-desc="刚从柏林回国的转校生。能力「罗盘」能看见指向原来世界的光点。在原来的世界已患绝症离世，漂流世界中的她却比任何人都更热烈地活着。">
+        <img src="./assets/characters/希透明底.png" alt="希">
+      </div>
+      <div class="illust-char" id="char-nagara" data-name="长良" data-school="观测·创造" data-summary="对一切感到厌倦的少年，却拥有创造世界的眼睛。" data-desc="初中三年级学生。真正的能力是「观测」——他能打开可能性的盒子，创造出新的世界。整场漂流正是由他启动的。从逃避到面对，他的旅程是一场漫长的自我觉醒。">
+        <img src="./assets/characters/长良透明底.png" alt="长良">
+      </div>
+      <div class="illust-char" id="char-mizuho" data-name="瑞穗" data-school="复制·自由" data-summary="我行我素的猫系少女。想要什么，猫都会叼过来。" data-desc="总是带着祖母的三只猫行动。能力「喵马逊」能复制出任何想要的物品。被校长告知她是引发漂流的元凶。她不在意规则与期待，只按自己的节奏活着。">
+        <img src="./assets/characters/瑞穗透明底 .png" alt="瑞穗">
+      </div>
+      <div class="illust-char" id="char-asakaze" data-name="朝风" data-school="重力·执念" data-summary="讨厌被命令的固执少年，却在危急关头屡次挺身而出。" data-desc="长得帅但性格恶劣，讨厌被命令。能力「慢光」能控制重力、打破世界的帷幕。尽管态度恶劣，却在关键时刻屡次帮助众人。在现实世界中，他和希是恋人。">
+        <img src="./assets/characters/朝风透明底.png" alt="朝风">
+      </div>
+    </div>
+    <svg class="illust-line" id="illust-line"><line id="illust-line-el" x1="0" y1="0" x2="0" y2="0" stroke="#FF2D2D" stroke-width="2"/></svg>
+    <div class="illust-info" id="illust-info">
+      <div class="illust-info-label">FILE <span id="illust-info-id">01</span></div>
+      <div class="illust-info-title">角色数据</div>
+      <div class="illust-info-name" id="illust-info-name"></div>
+      <div class="illust-info-school" id="illust-info-school"></div>
+      <div class="illust-info-summary" id="illust-info-summary"></div>
+      <div class="illust-info-desc" id="illust-info-desc"></div>
+    </div>
+  </section>
+
+  <!-- 哲学测试 CTA -->
+  <section id="quiz-cta" class="quiz-cta-section landing-section hidden-init">
+    <h2 class="section-title">— 哲学测试 —</h2>
+    <p class="quiz-cta-desc">
+      10 questions. One answer. Who are you in the drift?
+    </p>
+    <button id="entry-btn" class="entry-btn">漂流る</button>
+  </section>
+
+  <!-- 粉丝互动区 -->
+  <section id="fan" class="fan-section landing-section hidden-init">
+    <div class="quote-box">
+      <p class="quote-text" id="quote-text">「 在世界的尽头，你看见了什么？」</p>
+      <button class="quote-btn" id="quote-btn">⟳ 换个台词</button>
+    </div>
+    <div class="counter-box">
+      <div class="counter-number" id="counter-number">0</div>
+      <p class="counter-label">— 应 援 计 数 —</p>
+      <button class="counter-btn" id="counter-btn">✦ 应援</button>
+    </div>
+  </section>
+
+  <!-- 关于区 -->
+  <section id="about" class="about-section landing-section hidden-init">
+    <h2 class="section-title">— 漂浮记忆 —</h2>
+    <div class="memories-grid" id="memories-grid"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="about-section landing-section hidden-init">
+    <h2 class="section-title">— 关于 —</h2>
+    <p class="about-text">
+      『Sonny Boy』— 漂流少年<br>
+      夏目真悟 × MADHOUSE<br>
+      A digital exhibition. An interactive narrative.<br>
+      DRIFT · OBSERVE · REMEMBER · CHOOSE
+    </p>
+  </section>
+
+</main>
+
+<!-- ============================================================
+   Canvas 动画覆盖层
+   ============================================================ -->
+<div id="animation-screen">
+  <canvas id="anim-canvas"></canvas>
+</div>
+
+<!-- 背景音乐 -->
+<audio id="bg-music" loop preload="auto">
+  <source src="./assets/music/Toe - サニーボーイ・ラプソディ.flac" type="audio/flac">
+</audio>
+
+<!-- ============================================================
+   测验覆盖层（简介 → 答题 → 结果）
+   ============================================================ -->
+<div class="quiz-overlay" id="quiz-overlay">
+
+  <!-- 简介区 -->
+  <section class="screen" id="screen-2">
+    <div class="intro-section" id="intro-section">
+      <h1 class="intro-title">关于『Sonny Boy』</h1>
+      <p class="intro-body">
+        36名少年少女，与学校一起漂流进异次元。<br>
+        没有解释，没有目的地。<br>
+        等待他们的是充满不合理规则的生存生活。<br>
+        这是一部由<em>夏目真悟</em>执导、<em>MADHOUSE</em>制作的青春SF生存群像剧。<br>
+        主题歌由银杏BOYZ演唱，歌曲《少年少女》描绘了在孩童与大人间摇摆的青色季节。<br>
+        他们最终抵达的，是地狱，还是乌托邦？<br>
+        ——<em>你，会如何选择？</em>
+      </p>
+    </div>
+    <hr class="intro-divider" id="intro-divider">
+    <button class="btn-start-quiz" id="btn-start-quiz">开始测验</button>
+  </section>
+
+  <!-- 答题区 -->
+  <section class="screen" id="screen-3">
+    <div class="quiz-section" id="quiz-section">
+      <div class="quiz-progress" id="quiz-progress">第 1 / 10 题</div>
+      <div class="quiz-question" id="quiz-question"></div>
+      <div class="quiz-options" id="quiz-options"></div>
+    </div>
+  </section>
+
+  <!-- 结果区 -->
+  <section class="screen" id="screen-4">
+    <h2 class="result-section-title">— 你的漂流身份 —</h2>
+    <div class="result-card" id="result-card">
+      <div class="result-avatar" id="result-avatar"></div>
+      <div class="result-name" id="result-name"></div>
+      <div class="result-school" id="result-school"></div>
+      <div class="result-summary" id="result-summary"></div>
+    </div>
+    <div class="result-description" id="result-description"></div>
+    <p class="result-counter" id="result-counter"></p>
+    <div class="result-buttons">
+      <button class="result-btn" id="btn-restart">重新测试</button>
+      <button class="result-btn" id="btn-share">分享结果</button>
+    </div>
+    <div class="other-drifters">
+      <p class="other-drifters-label">其他漂流者</p>
+      <div class="drifters-scroll" id="drifters-scroll"></div>
+      <div id="drifter-detail"></div>
+    </div>
+  </section>
+
+  <!-- DRIFT MAP -->
+  <section class="drift-map-section" id="drift-map" style="display:none">
+    <h2 class="section-title">— 漂流图谱 —</h2>
+    <p class="drift-map-sub">你并非独自漂流。</p>
+
+    <div class="drift-total" id="drift-total">
+      <span class="drift-total-label">总漂流人数</span>
+      <span class="drift-total-num" id="drift-total-num">000000</span>
+    </div>
+
+    <div class="drift-philosophy" id="drift-philosophy">
+      <h3 class="drift-section-h3">哲学流派分布</h3>
+      <div class="drift-star-map" id="drift-star-map"></div>
+      <div class="drift-star-legend" id="drift-star-legend"></div>
+    </div>
+
+    <div class="drift-resonance" id="drift-resonance">
+      <h3 class="drift-section-h3">角色共鸣度</h3>
+      <div class="drift-bars" id="drift-bars"></div>
+    </div>
+
+    <div class="drift-latest" id="drift-latest">
+      <h3 class="drift-section-h3">最近漂流者</h3>
+      <div class="drift-latest-list" id="drift-latest-list"></div>
+    </div>
+  </section>
+
+  <!-- 评论区 -->
+  <section class="comment-section" id="comment-section" style="display:none">
+    <h2 class="comment-title">DRIFT LOG // 漂流记录</h2>
+    <div class="comment-list" id="comment-list"></div>
+    <div class="comment-form">
+      <input class="comment-input" id="comment-name" placeholder="你的名字" maxlength="20">
+      <textarea class="comment-textarea" id="comment-msg" placeholder="写下你的感想..." rows="3" maxlength="300"></textarea>
+      <button class="comment-submit" id="comment-submit">发 布</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============================================================
+   分享卡片（屏幕外）
+   ============================================================ -->
+<div id="share-card"></div>
+
+<!-- ============================================================
+   模态框
+   ============================================================ -->
+<div class="modal-overlay" id="modal-overlay" style="display: none;">
+  <div class="modal-card">
+    <button class="modal-close" id="modal-close">×</button>
+    <div class="modal-avatar" id="modal-avatar"></div>
+    <div class="modal-name" id="modal-name"></div>
+    <div class="modal-school" id="modal-school"></div>
+    <div class="modal-summary" id="modal-summary"></div>
+    <div class="modal-description" id="modal-description"></div>
+  </div>
+</div>
+
+<!-- 角色详情弹窗（左文右图） -->
+<div class="char-detail-overlay" id="char-detail-overlay" style="display: none;">
+  <button class="char-nav char-prev" id="char-detail-prev">&#10094;</button>
+  <button class="char-nav char-next" id="char-detail-next">&#10095;</button>
+  <div class="char-detail-card">
+    <button class="modal-close" id="char-detail-close">×</button>
+    <div class="char-detail-left">
+      <div class="char-detail-name" id="char-detail-name"></div>
+      <div class="char-detail-school" id="char-detail-school"></div>
+      <div class="char-detail-summary" id="char-detail-summary"></div>
+      <div class="char-detail-desc" id="char-detail-desc"></div>
+    </div>
+    <div class="char-detail-right">
+      <div class="char-detail-avatar" id="char-detail-avatar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 画廊灯箱 -->
+<div class="lightbox-overlay" id="lightbox-overlay" style="display: none;">
+  <button class="lightbox-close" id="lightbox-close">×</button>
+  <button class="lightbox-arrow lightbox-prev" id="lightbox-prev">&#10094;</button>
+  <button class="lightbox-arrow lightbox-next" id="lightbox-next">&#10095;</button>
+  <img class="lightbox-img" id="lightbox-img" src="" alt="">
+  <div class="lightbox-counter" id="lightbox-counter"></div>
+</div>
+
+<!-- ============================================================
+   html2canvas CDN
+   ============================================================ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.10.0/p5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+
+<script>
+(function () {
+  "use strict";
+
+  // ============================================================
+  // 状态机
+  // ============================================================
+  const STATE = Object.freeze({
+    ENTRY:     'entry',
+    ANIMATION: 'animation',
+    INTRO:     'intro',
+    QUIZ:      'quiz',
+    RESULT:    'result',
+  });
+
+  let currentState = STATE.ENTRY;
+  let animationEngine = null;
+
+  function setState(newState) {
+    currentState = newState;
+  }
+
+  // ============================================================
+  // 动画时长常量（秒）
+  // ============================================================
+  const ANIM_DUR = Object.freeze({
+    TOTAL:    7,
+    FADE_OUT: 0.5,
+  });
+
+  const P_DUR = 0.5;
+  const RUN_DUR = 0.1;
+  const DISPLAY_SCALE = 0.6;
+
+  function buildTimeline() {
+    const P1_6  = ['P1.png','P2.png','P3.png','P4.png','P5.png','P6.png'];
+    const RUN   = ['run_01.png','run_02.png','run_03.png','run_04.png',
+                   'run_05.png','run_06.png','run_07.png','run_08.png'];
+    const P9_10 = ['P9.png','P10.png'];
+    const P13_14 = ['P13.png','P14.png'];
+    // 精简：P1-P6 + 奔跑 + P9-P10 + 奔跑 + P13-P14 + 奔跑 = 3+0.8+1+0.8+1+0.8 ≈ 7.4s
+    return [
+      ...P1_6.map(p => ({ path: p, dur: P_DUR })),
+      ...RUN.map(p  => ({ path: p, dur: RUN_DUR })),
+      ...P9_10.map(p => ({ path: p, dur: P_DUR })),
+      ...RUN.map(p  => ({ path: p, dur: RUN_DUR })),
+      ...P13_14.map(p => ({ path: p, dur: P_DUR })),
+      ...RUN.map(p  => ({ path: p, dur: RUN_DUR })),
+    ];
+  }
+
+  const ANIM_TIMELINE = buildTimeline();
+  const BASE_PATH = './assets/characters/';
+
+  const DRUM_BEATS = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 7.0];
+  const DRUM_FLASH_MS = 60;
+
+  // 文字覆盖层（已移除）
+  const TEXT_OVERLAYS = [];
+
+  // ============================================================
+  // 角色数据
+  // ============================================================
+  const CHARACTERS = [
+    {
+      id: "nozomi", name: "希", school: "罗盘·意志", philosophy: "主动存在主义",
+      img: "./assets/characters/希.png", placeholderChar: "希",
+      summary: "无论多么困难都绝不放弃。她是所有人的指南针，也是所有人前进的理由。",
+      description: "刚从柏林回国的转校生。性格活泼，笔直向前的大眼睛是她的标志。能力「罗盘」能看见指向原来世界的光点——只有她能看见。在原来的世界已患绝症离世，漂流世界中的她是一份复制品，却比任何人都更热烈地活着。她不相信等待，只相信迈出的每一步。"
+    },
+    {
+      id: "nagara", name: "长良", school: "观测·创造", philosophy: "被动存在主义",
+      img: "./assets/characters/长良.png", placeholderChar: "长",
+      summary: "对一切感到厌倦的少年，却拥有创造世界的眼睛。",
+      description: "初中三年级学生，与家人沟通不畅，被同学孤立。真正的能力并非穿越世界，而是「观测」——他能打开可能性的盒子，创造出新的世界。整场漂流正是由他启动的。从逃避到面对，从放弃到选择，他的旅程是一场漫长的自我觉醒。"
+    },
+    {
+      id: "mizuho", name: "瑞穗", school: "复制·自由", philosophy: "荒诞主义",
+      img: "./assets/characters/瑞穗.png", placeholderChar: "瑞",
+      summary: "我行我素的猫系少女。想要什么，猫都会叼过来。",
+      description: "总是带着祖母的三只猫行动。性情不定，不积极与人交往，却对自己的感受无比诚实。能力「喵马逊」能复制出任何想要的物品——据说连人都是复制品。被校长告知她是引发漂流的元凶。她不在意规则与期待，只按照自己的节奏活着。"
+    },
+    {
+      id: "rajdhani", name: "拉吉塔尼", school: "智识·永恒", philosophy: "斯多葛主义",
+      img: "./assets/characters/拉吉塔尼.png", placeholderChar: "拉",
+      summary: "极度聪明的观察者。漂流两千年，只为理解世界的真相。",
+      description: "印度裔学生，对漂流世界抱有强烈好奇心。制造了返回原来世界的火箭，却选择留下。漂流两千年后归来，融入自然。他的名言：「正是因为一切皆无意义，所以活着的这个瞬间，这光芒才会无比珍贵。」他是智识的化身，也是最温柔的回答。"
+    },
+    {
+      id: "hoshi", name: "明星", school: "想象·秩序", philosophy: "理想建构主义",
+      img: "./assets/characters/明星.png", placeholderChar: "明",
+      summary: "左眼下有星形痣的少年。提前知道漂流会发生，却还是来了。",
+      description: "脸长得可爱但性格相当成熟。能力「希望」能将想象具现化。提前知道学校要漂流，却依然选择前来。暗中操纵各种事件，试图建立规则秩序。最终带着一部分人乘坐方舟踏上寻找容身之所的旅程。他代表的不是光明，而是对黑暗的深刻理解。"
+    },
+    {
+      id: "asakaze", name: "朝风", school: "重力·执念", philosophy: "实用现实主义",
+      img: "./assets/characters/朝风.png", placeholderChar: "朝",
+      summary: "讨厌被命令的固执少年，却在危急关头屡次挺身而出。",
+      description: "长得帅但性格恶劣，讨厌被命令，想要被所有人认可。喜欢希。在漂流中强烈反对管理，制造骚乱。能力「慢光」能控制重力、打破世界的帷幕。尽管态度恶劣，却在关键时刻屡次帮助众人。在现实世界中，他和希是恋人。"
+    },
+    {
+      id: "baseball", name: "棒球帽", school: "创造·温柔", philosophy: "经验怀疑论",
+      img: "./assets/characters/棒球帽.png", placeholderChar: "棒",
+      summary: "外表是领袖，内心却是个温柔的胆小鬼。",
+      description: "总是戴着标志性棒球帽的大个子少年，和长良曾在同一个少年棒球队。外表看似可靠的领袖，内心却敏感而温柔。能力「万能活动室」能在无人的房间中制作出各种物品。他是那种明明害怕却依然站出来的人——胆小鬼的勇气，比英雄更动人。"
+    },
+    {
+      id: "president", name: "学生会长", school: "交换·守护", philosophy: "秩序契约论",
+      img: "./assets/characters/学生会长.png", placeholderChar: "会",
+      summary: "沉默寡言的学生会长，用规则守护她想保护的一切。",
+      description: "少言寡语，总是一副冷漠的表情。因立场原因经常组织学生，和明星一起行动。能力「交换」能和自己触碰过的东西进行替换。她相信秩序不是枷锁，而是脆弱之人的庇护所。在混乱的漂流世界中，她是那个默默维持日常的人。"
+    }
+  ];
+
+  // ============================================================
+  // 测验题目（scores 对应 CHARACTERS 顺序）
+  // ============================================================
+  const QUESTIONS = [
+    {
+      question: "你突然发现自己和整所学校一起漂流进了异次元，你的第一反应是？",
+      options: [
+        { text: "有意思！我先去探探路，看看这里到底是怎么回事。", scores: [2,0,0,0,0,0,1,0] },
+        { text: "……先看看情况再说，不用急着做决定。", scores: [0,2,0,1,0,0,0,0] },
+        { text: "漂都漂了，不如先躺会儿，着急也没用。", scores: [0,0,2,0,1,0,0,0] },
+        { text: "该来的总会来，躲不掉的，接受就好。", scores: [0,0,0,1,0,2,0,0] }
+      ]
+    },
+    {
+      question: "这个世界似乎没有明确的目的地，你打算怎么办？",
+      options: [
+        { text: "那就自己定一个目的地！走，去找出口。", scores: [2,0,0,0,0,0,0,1] },
+        { text: "跟着大家走吧，总会到某个地方的。", scores: [0,2,1,0,0,0,0,0] },
+        { text: "没有目的地才是真正的自由，享受漂流本身。", scores: [0,0,2,0,1,0,0,0] },
+        { text: "终点本来就不存在，别自欺欺人了。", scores: [0,0,0,0,2,1,0,0] }
+      ]
+    },
+    {
+      question: "漂流世界里有各种各样的「规则」，你对此的态度是？",
+      options: [
+        { text: "规则是人定的，当然也能由人来打破。", scores: [2,0,0,0,0,0,0,1] },
+        { text: "先遵守看看，理解之后再决定要不要接受。", scores: [0,2,0,1,0,0,0,0] },
+        { text: "规则就是规则，没有商量的余地，必须遵守。", scores: [0,0,0,0,0,0,2,0] },
+        { text: "谁的规则？换个世界规则就变了，别太当真。", scores: [0,0,1,0,0,0,0,2] }
+      ]
+    },
+    {
+      question: "一个同伴说想回到原来的世界，你怎么回应？",
+      options: [
+        { text: "好！我会帮你找到回去的方法，一起努力。", scores: [2,1,0,0,0,0,0,0] },
+        { text: "回去也好，留下也好，我都陪你走。", scores: [0,2,1,0,0,0,0,0] },
+        { text: "回去有意义吗？那个世界和这里本质上有什么不同？", scores: [0,0,0,0,2,0,0,1] },
+        { text: "能不能回去不是我们能决定的，接受这个事实吧。", scores: [0,0,0,1,0,2,0,0] }
+      ]
+    },
+    {
+      question: "你突然获得了一种超能力，你会怎么做？",
+      options: [
+        { text: "用这个能力去改变现状，创造新的可能性！", scores: [2,0,0,0,0,0,1,0] },
+        { text: "先摸索一下能力的边界，再慢慢想怎么用。", scores: [0,2,0,1,0,0,0,0] },
+        { text: "能力？不过是换了一种形式的牢笼罢了。", scores: [0,0,0,0,2,1,0,0] },
+        { text: "有趣，但换一个世界，这能力可能毫无意义。", scores: [0,0,1,0,0,0,0,2] }
+      ]
+    },
+    {
+      question: "如果这个世界只是一本书里虚构的故事，你会？",
+      options: [
+        { text: "那我就拿起笔，改写这本书的结局！", scores: [2,0,0,0,0,0,0,1] },
+        { text: "虚构又如何？我正在这里活着，这就够了。", scores: [0,2,1,0,0,0,0,0] },
+        { text: "一切本就是故事，何必认真，翻页就好。", scores: [0,0,2,0,1,0,0,0] },
+        { text: "书有作者，角色有宿命，我们只是被写好的。", scores: [0,0,0,1,0,2,0,0] }
+      ]
+    },
+    {
+      question: "漂流中，有人提议建立新秩序，推举你为领导者，你？",
+      options: [
+        { text: "好，我来带头！但谁都可以自由选择离开。", scores: [2,0,0,1,0,0,0,0] },
+        { text: "我试试看吧，但我需要时间想想该怎么做。", scores: [0,2,0,0,0,0,0,0] },
+        { text: "秩序是暂时的，漂流才是永恒的，别太认真。", scores: [0,0,2,0,0,0,0,1] },
+        { text: "必须建立严格的秩序和法律，否则只会陷入混乱。", scores: [0,0,0,0,0,0,2,0] }
+      ]
+    },
+    {
+      question: "你发现一个同伴在暗中操控这个世界的规则，你会？",
+      options: [
+        { text: "站出来揭露他！没有人有权力操控所有人的命运。", scores: [2,0,0,0,0,0,1,0] },
+        { text: "先观察他的动机，也许他有他的理由。", scores: [0,2,0,1,0,0,0,0] },
+        { text: "操控就操控吧，反正世界本身也没什么公平可言。", scores: [0,0,1,0,2,0,0,0] },
+        { text: "每个人的行为都有其原因，没有绝对的对错。", scores: [0,0,0,0,0,0,0,2] }
+      ]
+    },
+    {
+      question: "你终于找到了一个可能是「出口」的地方，但不确定对面是什么，你？",
+      options: [
+        { text: "我相信那边是对的，走！不试怎么知道。", scores: [2,0,0,0,0,0,0,0] },
+        { text: "我不知道对不对，但……试试看吧。", scores: [0,2,0,0,0,0,0,0] },
+        { text: "随便吧，待着也挺好，不急着走。", scores: [0,0,2,0,1,0,0,0] },
+        { text: "出口或陷阱，有什么区别呢？一切都是同一个循环。", scores: [0,0,0,0,2,0,0,0] }
+      ]
+    },
+    {
+      question: "旅程的最后，有人问你：「你后悔来到这个世界吗？」",
+      options: [
+        { text: "不后悔。正因为我来了，我才成为了现在的我。", scores: [2,1,0,0,0,0,0,0] },
+        { text: "后悔也好，不后悔也好，都是旅程的一部分。", scores: [0,2,0,1,0,0,0,0] },
+        { text: "后悔？这个词在一个荒诞的世界里毫无意义。", scores: [0,0,2,0,0,0,0,0] },
+        { text: "无所谓后不后悔，一切发生的，都必然发生。", scores: [0,0,0,0,0,2,0,0] }
+      ]
+    }
+  ];
+
+  // ============================================================
+  // 测验状态
+  // ============================================================
+  let currentQuestionIndex = 0;
+  let totalScores = new Array(CHARACTERS.length).fill(0);
+  let quizStarted = false;
+  let quizFinished = false;
+  let optionLocked = false;
+  let matchedCharacter = null;
+  let matchedIndex = -1;
+
+  // ============================================================
+  // DOM 引用
+  // ============================================================
+  const $landing       = document.getElementById('landing');
+  const $entryBtn      = document.getElementById('entry-btn');
+  const $quizOverlay   = document.getElementById('quiz-overlay');
+  const $animScreen    = document.getElementById('animation-screen');
+  const $canvas        = document.getElementById('anim-canvas');
+  const $bgMusic       = document.getElementById('bg-music');
+  const $screen2       = document.getElementById('screen-2');
+  const $screen3       = document.getElementById('screen-3');
+  const $screen4       = document.getElementById('screen-4');
+  const $introSection  = document.getElementById('intro-section');
+  const $introDivider  = document.getElementById('intro-divider');
+  const $btnStartQuiz  = document.getElementById('btn-start-quiz');
+  const $quizSection   = document.getElementById('quiz-section');
+  const $quizProgress  = document.getElementById('quiz-progress');
+  const $quizQuestion  = document.getElementById('quiz-question');
+  const $quizOptions   = document.getElementById('quiz-options');
+  const $resultAvatar  = document.getElementById('result-avatar');
+  const $resultName    = document.getElementById('result-name');
+  const $resultSchool  = document.getElementById('result-school');
+  const $resultSummary = document.getElementById('result-summary');
+  const $resultDesc    = document.getElementById('result-description');
+  const $btnRestart    = document.getElementById('btn-restart');
+  const $btnShare      = document.getElementById('btn-share');
+  const $driftersScroll = document.getElementById('drifters-scroll');
+  const $drifterDetail  = document.getElementById('drifter-detail');
+  const $shareCard     = document.getElementById('share-card');
+  const $mainNav       = document.getElementById('main-nav');
+  const $screen5       = document.getElementById('screen-5');
+  const $charGridExplore = document.getElementById('char-grid');
+  const $galleryGrid   = document.getElementById('gallery-grid');
+  const $quoteText     = document.getElementById('quote-text');
+  const $quoteBtn      = document.getElementById('quote-btn');
+  const $counterNumber = document.getElementById('counter-number');
+  const $counterBtn    = document.getElementById('counter-btn');
+
+  // 模态框
+  const $modalOverlay  = document.getElementById('modal-overlay');
+  const $modalClose    = document.getElementById('modal-close');
+  const $modalAvatar   = document.getElementById('modal-avatar');
+  const $modalName     = document.getElementById('modal-name');
+  const $modalSchool   = document.getElementById('modal-school');
+  const $modalSummary  = document.getElementById('modal-summary');
+  const $modalDesc     = document.getElementById('modal-description');
+
+  // 角色详情弹窗
+  const $charDetailOverlay = document.getElementById('char-detail-overlay');
+  const $charDetailClose   = document.getElementById('char-detail-close');
+  const $charDetailName    = document.getElementById('char-detail-name');
+  const $charDetailSchool  = document.getElementById('char-detail-school');
+  const $charDetailSummary = document.getElementById('char-detail-summary');
+  const $charDetailDesc    = document.getElementById('char-detail-desc');
+  const $charDetailAvatar  = document.getElementById('char-detail-avatar');
+
+  // 画廊灯箱
+  const $lightboxOverlay = document.getElementById('lightbox-overlay');
+  const $lightboxClose   = document.getElementById('lightbox-close');
+  const $lightboxImg     = document.getElementById('lightbox-img');
+
+  const ctx = $canvas.getContext('2d');
+
+  // ============================================================
+  // 工具函数
+  // ============================================================
+  function createPlaceholder(ch, cls) {
+    const div = document.createElement('div');
+    div.className = cls || 'avatar-placeholder';
+    div.textContent = ch;
+    return div;
+  }
+
+  function renderAvatar(container, character, placeholderCls) {
+    container.innerHTML = '';
+    if (character.img) {
+      const img = document.createElement('img');
+      img.src = character.img;
+      img.alt = character.name;
+      img.onerror = function () {
+        container.innerHTML = '';
+        container.appendChild(createPlaceholder(character.placeholderChar, placeholderCls));
+      };
+      container.appendChild(img);
+    } else {
+      container.appendChild(createPlaceholder(character.placeholderChar, placeholderCls));
+    }
+  }
+
+  function scrollTo(el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ============================================================
+  // 覆盖层切换
+  // ============================================================
+  function hideOverlays() {
+    $animScreen.style.display = 'none';
+    $animScreen.classList.remove('active', 'fading');
+    $quizOverlay.style.display = 'none';
+    $quizOverlay.classList.remove('active');
+    $screen2.style.display = 'none';
+    $screen2.classList.remove('active');
+    $screen3.style.display = 'none';
+    $screen3.classList.remove('active');
+    $screen4.style.display = 'none';
+    $screen4.classList.remove('active');
+  }
+
+  function showAnimOverlay() {
+    hideOverlays();
+    $animScreen.style.display = 'block';
+    $animScreen.classList.add('active');
+  }
+
+  function showIntroOverlay() {
+    hideOverlays();
+    $quizOverlay.style.display = '';
+    $quizOverlay.classList.add('active');
+    $screen2.style.display = '';
+    $screen2.classList.add('active');
+    setTimeout(function () { scrollTo($screen2); }, 50);
+  }
+
+  function showQuizOverlay() {
+    hideOverlays();
+    $quizOverlay.style.display = '';
+    $quizOverlay.classList.add('active');
+    $screen3.style.display = '';
+    $screen3.classList.add('active');
+    setTimeout(function () { scrollTo($screen3); }, 50);
+  }
+
+  function showResultOverlay() {
+    hideOverlays();
+    $quizOverlay.style.display = '';
+    $quizOverlay.classList.add('active');
+    $screen4.style.display = '';
+    $screen4.classList.add('active');
+    setTimeout(function () { scrollTo($screen4); }, 100);
+  }
+
+  // ============================================================
+  // Canvas 动画系统
+  // ============================================================
+  let canvasW, canvasH;
+
+  /** 预加载时间轴图片（去重） */
+  let imageCache = {};
+
+  function preloadAnimImages() {
+    const seen = {};
+    ANIM_TIMELINE.forEach(function (entry) {
+      if (!seen[entry.path]) {
+        seen[entry.path] = true;
+        const img = new Image();
+        img.src = BASE_PATH + entry.path;
+        imageCache[entry.path] = img;
+      }
+    });
+  }
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvasW = window.innerWidth;
+    canvasH = window.innerHeight;
+    $canvas.width  = canvasW * dpr;
+    $canvas.height = canvasH * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  window.addEventListener('resize', function () {
+    if (currentState === STATE.ANIMATION) {
+      resizeCanvas();
+    }
+  });
+
+  // ── 动画引擎（震屏 + 鼓点变位 + 呼吸缩放 + 暗角 + 色差 + 扫描线）──
+  class AnimationEngine {
+    constructor() {
+      this.rafId = null;
+      this.startTime = 0;
+      this.elapsed = 0;
+      this.finished = false;
+      this.currentFrame = -1;
+      this.prevFrame = -1;
+      this.shakeDecay = 0;
+      this.lastBeatIdx = -1;
+      this.beatVariant = null; // { scale, x, y }  鼓点触发的随机位姿
+    }
+
+    _getFrameIndex(elapsed) {
+      let acc = 0;
+      for (let i = 0; i < ANIM_TIMELINE.length; i++) {
+        acc += ANIM_TIMELINE[i].dur;
+        if (elapsed < acc) return i;
+      }
+      return ANIM_TIMELINE.length - 1;
+    }
+
+    _getDrumBeatIndex(elapsed) {
+      const dur = DRUM_FLASH_MS / 1000;
+      for (let i = 0; i < DRUM_BEATS.length; i++) {
+        if (elapsed >= DRUM_BEATS[i] && elapsed < DRUM_BEATS[i] + dur) return i;
+      }
+      return -1;
+    }
+
+    /** 用鼓点序号生成伪随机变体（位置 + 缩放，确定性） */
+    _makeBeatVariant(seed) {
+      const pseudo = function (s) {
+        const x = Math.sin(s * 127.1 + 311.7) * 43758.5453;
+        return x - Math.floor(x);
+      };
+      return {
+        scale: 0.4 + pseudo(seed) * 0.7,                         // 0.4 ~ 1.1
+        x: (pseudo(seed + 1) - 0.5) * canvasW * 0.35,           // -17.5% ~ +17.5%
+        y: (pseudo(seed + 2) - 0.5) * canvasH * 0.3,            // -15% ~ +15%
+      };
+    }
+
+    start() {
+      resizeCanvas();
+      this.startTime = performance.now() / 1000;
+      this.elapsed = 0;
+      this.finished = false;
+      this.currentFrame = -1;
+      this.prevFrame = -1;
+      this.shakeDecay = 0;
+      this.lastBeatIdx = -1;
+      this.beatVariant = null;
+      this._loop();
+    }
+
+    _loop() {
+      const now = performance.now() / 1000;
+      const dt = Math.min(now - this.startTime - this.elapsed, 0.1);
+      this.elapsed = now - this.startTime;
+
+      // 帧切换
+      const idx = this._getFrameIndex(this.elapsed);
+      if (idx !== this.currentFrame) {
+        this.prevFrame = this.currentFrame;
+        this.currentFrame = idx;
+      }
+
+      // 鼓点 → 震屏 + 新变体
+      const beatIdx = this._getDrumBeatIndex(this.elapsed);
+      if (beatIdx >= 0 && beatIdx !== this.lastBeatIdx) {
+        this.shakeDecay = 1.0;
+        this.beatVariant = this._makeBeatVariant(beatIdx);
+        this.lastBeatIdx = beatIdx;
+      }
+      if (beatIdx < 0) this.lastBeatIdx = -1;
+      this.shakeDecay = Math.max(0, this.shakeDecay - dt * 8);
+
+      // 结束淡出（最后 1.8s）
+      const endT = Math.max(0, Math.min(1, (this.elapsed - (ANIM_DUR.TOTAL - 1.8)) / 1.8));
+
+      const shakeX = this.shakeDecay * (Math.random() - 0.5) * 12;
+      const shakeY = this.shakeDecay * (Math.random() - 0.5) * 12;
+      const breathe = 1 + Math.sin(this.elapsed * 1.6) * 0.015;
+      const v = this.beatVariant || { scale: 1, x: 0, y: 0 };
+
+      // ── 绘制 ──
+      ctx.clearRect(0, 0, canvasW, canvasH);
+      ctx.fillStyle = '#0a0a0a';
+      ctx.fillRect(0, 0, canvasW, canvasH);
+
+      ctx.save();
+      ctx.translate(shakeX, shakeY);
+
+      // 结束阶段：整体 alpha 渐隐
+      if (endT > 0) ctx.globalAlpha = 1 - endT;
+
+      // 色差（帧切换 + 震屏时）
+      const justSwitched = (this.prevFrame !== this.currentFrame);
+      if (justSwitched && this.shakeDecay > 0.3) {
+        this._drawFrame(this.currentFrame, breathe, v, -3, 0);
+        this._drawFrame(this.currentFrame, breathe, v,  3, 0);
+      }
+
+      // 主画面
+      this._drawFrame(this.currentFrame, breathe, v, 0, 0);
+
+      ctx.restore();
+
+      // 底部波浪线
+      this._drawWaves(endT);
+
+      // 文字覆盖层
+      this._drawTexts(endT);
+
+      // 暗角（结束阶段加深）
+      this._drawVignette(endT);
+
+      // 扫描线
+      this._drawScanLines();
+
+      // 鼓点闪屏
+      if (beatIdx >= 0) {
+        const flashColor = (beatIdx % 3 === 0) ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.85)';
+        ctx.fillStyle = flashColor;
+        ctx.fillRect(0, 0, canvasW, canvasH);
+      }
+
+      if (this.elapsed >= ANIM_DUR.TOTAL + ANIM_DUR.FADE_OUT) {
+        if (!this.finished) {
+          this.finished = true;
+          this._onFinish();
+        }
+        return;
+      }
+
+      this.rafId = requestAnimationFrame(this._loop.bind(this));
+    }
+
+    /** 绘制单帧（接受鼓点变体） */
+    _drawFrame(index, zoom, variant, offsetX, offsetY) {
+      if (index < 0 || index >= ANIM_TIMELINE.length) return;
+      const img = imageCache[ANIM_TIMELINE[index].path];
+      if (!img || !img.complete || img.naturalWidth <= 0) return;
+
+      const vScale = variant ? variant.scale : 1;
+      const vx = variant ? variant.x : 0;
+      const vy = variant ? variant.y : 0;
+      const scale = (zoom || 1) * DISPLAY_SCALE * vScale;
+      const ox = offsetX || 0;
+      const oy = offsetY || 0;
+
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+      const ratio = iw / ih;
+      const cr = canvasW / canvasH;
+      let dw, dh;
+      if (ratio > cr) { dw = canvasW * scale; dh = (canvasW / ratio) * scale; }
+      else            { dh = canvasH * scale; dw = (canvasH * ratio) * scale; }
+
+      const dx = (canvasW - dw) / 2 + vx + ox;
+      const dy = (canvasH - dh) / 2 + vy + oy;
+
+      if (offsetX || offsetY) ctx.globalAlpha = 0.3;
+      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.globalAlpha = 1;
+    }
+
+    /** 暗角（越接近结束越深） */
+    _drawVignette(endT) {
+      const cx = canvasW / 2;
+      const cy = canvasH / 2;
+      const r = Math.max(canvasW, canvasH) * 0.75;
+      const g = ctx.createRadialGradient(cx, cy, r * 0.5, cx, cy, r);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(0.6, 'rgba(0,0,0,0)');
+      const alpha = 0.55 + (endT || 0) * 0.45;
+      g.addColorStop(1, 'rgba(0,0,0,' + alpha.toFixed(2) + ')');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvasW, canvasH);
+    }
+
+    /** 扫描线 */
+    _drawScanLines() {
+      ctx.save();
+      ctx.globalAlpha = 0.04;
+      ctx.fillStyle = '#000';
+      for (let y = 0; y < canvasH; y += 6) ctx.fillRect(0, y, canvasW, 3);
+      ctx.restore();
+    }
+
+    /** 底部波浪线（结束阶段渐隐） */
+    _drawWaves(endT) {
+      const baseY = canvasH * 0.88;
+      const t = this.elapsed;
+      ctx.save();
+      ctx.globalAlpha = 0.2 * (1 - (endT || 0));
+      const waves = [
+        { amp: 10, freq: 0.005, speed: 0.35, yOff: 0 },
+        { amp: 7,  freq: 0.008, speed: -0.45, yOff: 20 },
+        { amp: 14, freq: 0.003, speed: 0.22, yOff: -8 },
+      ];
+      waves.forEach(function (w) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x <= canvasW; x += 2) {
+          const y = baseY + w.yOff + Math.sin(x * w.freq + t * w.speed) * w.amp;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    /** 文字覆盖层 — 避开图片区域的排版文字 */
+    _drawTexts(endT) {
+      var self = this;
+      TEXT_OVERLAYS.forEach(function (tx) {
+        if (self.elapsed < tx.tStart || self.elapsed > tx.tEnd) return;
+        // 淡入淡出 0.3s
+        var fadeIn  = Math.min(1, (self.elapsed - tx.tStart) / 0.3);
+        var fadeOut = Math.min(1, (tx.tEnd - self.elapsed) / 0.3);
+        var alpha = Math.min(fadeIn, fadeOut) * (tx.style.opacity || 0.7) * (1 - (endT || 0));
+
+        if (alpha <= 0.01) return;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // 用 CSS 单位近似（canvas 不支持 clamp，按画布宽度比例计算）
+        var w = canvasW;
+        var h = canvasH;
+        var refSize = Math.min(w / 25, h / 15); // 基础字号
+        var fs = tx.style.fontSize;
+        var fontSize;
+        if (fs.indexOf('clamp') === 0) {
+          // 解析 clamp(min, pref, max) → 取中间值按画布比例
+          var parts = fs.match(/[\d.]+/g);
+          if (parts && parts.length >= 2) {
+            fontSize = Math.min(w * 0.035, Math.max(w * 0.018, parseFloat(parts[1]) * w / 100));
+          } else {
+            fontSize = refSize * 2;
+          }
+        } else {
+          fontSize = parseFloat(fs) || refSize * 2;
+        }
+        ctx.font = fontSize + 'px "Yu Gothic", "Hiragino Sans", "MS Gothic", sans-serif';
+
+        var ls = parseFloat(tx.style.letterSpacing) || 0.3;
+        var chars = tx.text.split('');
+        var totalWidth = chars.length * fontSize * (1 + ls);
+
+        // 根据 area 定位到图片区域之外
+        var x = w / 2;
+        var y;
+        switch (tx.area) {
+          case 'top':
+            y = fontSize * 1.5;
+            break;
+          case 'bottom':
+            y = h - fontSize * 1.5;
+            break;
+          default:
+            y = h / 2;
+        }
+
+        // 逐字绘制（手动 letter-spacing）
+        var startX = x - totalWidth / 2;
+        chars.forEach(function (ch, i) {
+          ctx.fillText(ch, startX + i * fontSize * (1 + ls) + fontSize / 2, y);
+        });
+
+        ctx.restore();
+      });
+    }
+
+    _onFinish() {
+      $animScreen.classList.add('fading');
+      setTimeout(function () {
+        setState(STATE.INTRO);
+        showIntroOverlay();
+      }, 650);
+    }
+
+    stop() {
+      if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+    }
+  }
+
+  // ============================================================
+  // 入口按钮 → Canvas 动画
+  // ============================================================
+  $entryBtn.addEventListener('click', function () {
+    if (currentState !== STATE.ENTRY) return;
+    setState(STATE.ANIMATION);
+
+    $entryBtn.classList.add('fading');
+
+    // 播放背景音乐（需要用户手势）
+    if ($bgMusic) {
+      $bgMusic.volume = 0.5;
+      $bgMusic.play().catch(function () { /* 自动播放被阻止时静默忽略 */ });
+    }
+
+    setTimeout(function () {
+      showAnimOverlay();
+      resizeCanvas();
+      animationEngine = new AnimationEngine();
+      animationEngine.start();
+      // 点击跳过动画
+      $animScreen.addEventListener('click', function () {
+        if (animationEngine && !animationEngine.finished) {
+          animationEngine.elapsed = 999;
+          animationEngine._onFinish();
+        }
+      });
+    }, 500);
+  });
+
+  // ============================================================
+  // 简介区 → 测验
+  // ============================================================
+  $btnStartQuiz.addEventListener('click', function () {
+    if (currentState !== STATE.INTRO || $btnStartQuiz.classList.contains('fading')) return;
+    setState(STATE.QUIZ);
+
+    $introSection.classList.add('fading');
+    $introDivider.classList.add('fading');
+    $btnStartQuiz.classList.add('fading');
+
+    setTimeout(function () {
+      if (!quizStarted) {
+        quizStarted = true;
+        renderQuestion();
+      }
+      showQuizOverlay();
+      $quizSection.style.opacity = '0';
+      $quizSection.classList.remove('fading');
+      requestAnimationFrame(function () {
+        $quizSection.style.transition = 'opacity 0.3s ease';
+        $quizSection.style.opacity = '1';
+      });
+    }, 300);
+  });
+
+  // ============================================================
+  // 渲染题目
+  // ============================================================
+  function renderQuestion() {
+    if (currentQuestionIndex >= QUESTIONS.length) {
+      finishQuiz();
+      return;
+    }
+
+    optionLocked = false;
+    $quizSection.classList.remove('fading');
+    $quizSection.style.opacity = '1';
+
+    const q = QUESTIONS[currentQuestionIndex];
+    $quizProgress.textContent = '第 ' + (currentQuestionIndex + 1) + ' / ' + QUESTIONS.length + ' 题';
+    $quizQuestion.textContent = q.question;
+    $quizOptions.innerHTML = '';
+    $quizOptions.classList.remove('all-disabled');
+
+    q.options.forEach(function (opt, optIndex) {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.textContent = opt.text;
+      btn.addEventListener('click', function () {
+        selectOption(optIndex);
+      });
+      $quizOptions.appendChild(btn);
+    });
+
+    $quizSection.classList.remove('fading');
+    $quizSection.style.opacity = '1';
+  }
+
+  function selectOption(optIndex) {
+    if (quizFinished || optionLocked) return;
+    optionLocked = true;
+
+    const allBtns = $quizOptions.querySelectorAll('.quiz-option');
+    allBtns.forEach(function (b) { b.classList.add('disabled'); });
+
+    const q = QUESTIONS[currentQuestionIndex];
+    const selected = q.options[optIndex];
+    for (let i = 0; i < CHARACTERS.length; i++) {
+      totalScores[i] += selected.scores[i];
+    }
+
+    $quizSection.classList.add('fading');
+
+    setTimeout(function () {
+      currentQuestionIndex++;
+      renderQuestion();
+      scrollTo($screen3);
+    }, 300);
+  }
+
+  // ============================================================
+  // 完成测验 → 结果页
+  // ============================================================
+  function finishQuiz() {
+    quizFinished = true;
+
+    let maxScore = -1;
+    let topIndices = [];
+    for (let i = 0; i < totalScores.length; i++) {
+      if (totalScores[i] > maxScore) {
+        maxScore = totalScores[i];
+        topIndices = [i];
+      } else if (totalScores[i] === maxScore) {
+        topIndices.push(i);
+      }
+    }
+
+    matchedIndex = topIndices[Math.floor(Math.random() * topIndices.length)];
+    matchedCharacter = CHARACTERS[matchedIndex];
+
+    renderAvatar($resultAvatar, matchedCharacter, 'avatar-placeholder');
+    $resultName.textContent = matchedCharacter.name;
+    $resultSchool.textContent = matchedCharacter.philosophy;
+    $resultSummary.textContent = matchedCharacter.summary;
+    $resultDesc.textContent = matchedCharacter.description;
+    totalTestCount++;
+    localStorage.setItem('driftTotalCount', totalTestCount);
+    document.getElementById('result-counter').textContent = '你是第 ' + totalTestCount + ' 位完成测试的漂流者';
+
+    buildDriftersScroll();
+    buildShareCard(matchedCharacter);
+
+    setState(STATE.RESULT);
+    showResultOverlay();
+    // 显示漂流图谱和留言区
+    var dm = document.getElementById('drift-map'); if(dm) dm.style.display = '';
+    var cs = document.getElementById('comment-section'); if(cs) cs.style.display = '';
+    setTimeout(function(){ if(typeof animateDriftMap==='function') animateDriftMap(); }, 300);
+  }
+
+  // ============================================================
+  // 漂流者横向列表
+  // ============================================================
+  function buildDriftersScroll() {
+    $driftersScroll.innerHTML = '';
+    $drifterDetail.innerHTML = '';
+
+    for (let i = 0; i < CHARACTERS.length; i++) {
+      const ch = CHARACTERS[i];
+      const item = document.createElement('div');
+      item.className = 'drifter-item';
+      if (i === matchedIndex) item.classList.add('current');
+
+      const avatarWrap = document.createElement('div');
+      avatarWrap.className = 'drifter-item-avatar';
+      if (ch.img) {
+        const img = document.createElement('img');
+        img.src = ch.img;
+        img.alt = ch.name;
+        img.onerror = function () {
+          avatarWrap.innerHTML = '';
+          avatarWrap.appendChild(createPlaceholder(ch.placeholderChar, 'avatar-placeholder'));
+        };
+        avatarWrap.appendChild(img);
+      } else {
+        avatarWrap.appendChild(createPlaceholder(ch.placeholderChar, 'avatar-placeholder'));
+      }
+      item.appendChild(avatarWrap);
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'drifter-item-name';
+      nameEl.textContent = ch.name;
+      item.appendChild(nameEl);
+
+      (function (character) {
+        item.addEventListener('click', function () {
+          showDrifterDetail(character);
+        });
+      })(ch);
+
+      $driftersScroll.appendChild(item);
+    }
+  }
+
+  function showDrifterDetail(character) {
+    $drifterDetail.innerHTML = '';
+
+    const detail = document.createElement('div');
+    detail.className = 'drifter-detail';
+
+    const header = document.createElement('div');
+    header.className = 'drifter-detail-header';
+
+    const avWrap = document.createElement('div');
+    avWrap.className = 'drifter-detail-avatar';
+    if (character.img) {
+      const img = document.createElement('img');
+      img.src = character.img;
+      img.alt = character.name;
+      img.onerror = function () {
+        avWrap.innerHTML = '';
+        avWrap.appendChild(createPlaceholder(character.placeholderChar, 'avatar-placeholder'));
+      };
+      avWrap.appendChild(img);
+    } else {
+      avWrap.appendChild(createPlaceholder(character.placeholderChar, 'avatar-placeholder'));
+    }
+    header.appendChild(avWrap);
+
+    const textWrap = document.createElement('div');
+    const n = document.createElement('div');
+    n.className = 'drifter-detail-name';
+    n.textContent = character.name;
+    textWrap.appendChild(n);
+    const s = document.createElement('div');
+    s.className = 'drifter-detail-school';
+    s.textContent = character.school;
+    textWrap.appendChild(s);
+    header.appendChild(textWrap);
+    detail.appendChild(header);
+
+    const desc = document.createElement('div');
+    desc.className = 'drifter-detail-desc';
+    desc.textContent = character.description;
+    detail.appendChild(desc);
+
+    $drifterDetail.appendChild(detail);
+    detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ============================================================
+  // 模态框
+  // ============================================================
+  function openModal(character) {
+    renderAvatar($modalAvatar, character, 'avatar-placeholder');
+    $modalName.textContent = character.name;
+    $modalSchool.textContent = character.school;
+    $modalSummary.textContent = character.summary;
+    $modalDesc.textContent = character.description;
+    $modalOverlay.style.display = '';
+  }
+
+  function closeModal() {
+    $modalOverlay.style.display = 'none';
+  }
+
+  $modalClose.addEventListener('click', closeModal);
+  $modalOverlay.addEventListener('click', function (e) {
+    if (e.target === $modalOverlay) closeModal();
+  });
+  // Escape 关闭弹窗
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if ($lightboxOverlay.classList.contains('open')) closeLightbox();
+    else if ($charDetailOverlay.style.display !== 'none') closeCharDetail();
+    else if ($modalOverlay.style.display !== 'none') closeModal();
+  });
+
+  // 角色详情弹窗（左文右图 + 左右切换）
+  var charDetailIndex = 0;
+
+  function showCharDetail(idx) {
+    var ch = CHARACTERS[idx];
+    $charDetailName.textContent = ch.name;
+    $charDetailSchool.textContent = ch.school;
+    $charDetailSummary.textContent = ch.summary;
+    $charDetailDesc.textContent = ch.description;
+    $charDetailAvatar.innerHTML = '';
+    if (ch.img) {
+      var img = document.createElement('img');
+      img.src = ch.img;
+      img.alt = ch.name;
+      img.onerror = function () {
+        $charDetailAvatar.appendChild(createPlaceholder(ch.placeholderChar, 'avatar-placeholder'));
+      };
+      $charDetailAvatar.appendChild(img);
+    } else {
+      $charDetailAvatar.appendChild(createPlaceholder(ch.placeholderChar, 'avatar-placeholder'));
+    }
+  }
+
+  function openCharDetail(ch) {
+    charDetailIndex = CHARACTERS.indexOf(ch);
+    if (charDetailIndex < 0) charDetailIndex = 0;
+    showCharDetail(charDetailIndex);
+    $charDetailOverlay.style.display = '';
+  }
+
+  function charDetailPrev() {
+    charDetailIndex = (charDetailIndex - 1 + CHARACTERS.length) % CHARACTERS.length;
+    showCharDetail(charDetailIndex);
+  }
+  function charDetailNext() {
+    charDetailIndex = (charDetailIndex + 1) % CHARACTERS.length;
+    showCharDetail(charDetailIndex);
+  }
+
+  function closeCharDetail() {
+    $charDetailOverlay.style.display = 'none';
+  }
+
+  $charDetailClose.addEventListener('click', closeCharDetail);
+  $charDetailOverlay.addEventListener('click', function (e) {
+    if (e.target === $charDetailOverlay) closeCharDetail();
+  });
+  document.getElementById('char-detail-prev').addEventListener('click', function(e){ e.stopPropagation(); charDetailPrev(); });
+  document.getElementById('char-detail-next').addEventListener('click', function(e){ e.stopPropagation(); charDetailNext(); });
+
+  // 键盘左右切换角色
+  document.addEventListener('keydown', function (e) {
+    if ($charDetailOverlay.style.display === 'none') return;
+    if (e.key === 'ArrowLeft')  charDetailPrev();
+    if (e.key === 'ArrowRight') charDetailNext();
+  });
+
+  // 触摸滑动
+  var charTouchStartX = 0;
+  $charDetailOverlay.addEventListener('touchstart', function (e) { charTouchStartX = e.touches[0].clientX; });
+  $charDetailOverlay.addEventListener('touchend', function (e) {
+    var dx = e.changedTouches[0].clientX - charTouchStartX;
+    if (Math.abs(dx) > 50) {
+      if (dx > 0) charDetailPrev();
+      else charDetailNext();
+    }
+  });
+
+  // 画廊灯箱（支持左右划动）
+  var GALLERY_LIST = [];
+  var galleryIndex = 0;
+
+  function openLightbox(src) {
+    GALLERY_LIST = [
+      'P1.png','P2.png','P3.png','P4.png','P5.png','P6.png',
+      'P7.jpg','P8.jpg','P9.png','P10.png','P11.png','P13.png',
+      'P14.png','P16.jpg','P17.jpg','P18.jpg',
+    ];
+    galleryIndex = GALLERY_LIST.indexOf(src.split('/').pop());
+    if (galleryIndex < 0) galleryIndex = 0;
+    showImage();
+    $lightboxOverlay.classList.add('open');
+  }
+
+  function showImage() {
+    $lightboxImg.src = BASE_PATH + GALLERY_LIST[galleryIndex];
+    $lightboxCounter.textContent = (galleryIndex + 1) + ' / ' + GALLERY_LIST.length;
+  }
+
+  function lightboxPrev() {
+    galleryIndex = (galleryIndex - 1 + GALLERY_LIST.length) % GALLERY_LIST.length;
+    showImage();
+  }
+
+  function lightboxNext() {
+    galleryIndex = (galleryIndex + 1) % GALLERY_LIST.length;
+    showImage();
+  }
+
+  function closeLightbox() {
+    $lightboxOverlay.classList.remove('open');
+    $lightboxImg.src = '';
+  }
+
+  document.getElementById('lightbox-prev').addEventListener('click', function (e) { e.stopPropagation(); lightboxPrev(); });
+  document.getElementById('lightbox-next').addEventListener('click', function (e) { e.stopPropagation(); lightboxNext(); });
+
+  $lightboxClose.addEventListener('click', closeLightbox);
+  $lightboxOverlay.addEventListener('click', function (e) {
+    if (e.target === $lightboxOverlay) closeLightbox();
+  });
+
+  // 键盘左右箭头
+  document.addEventListener('keydown', function (e) {
+    if (!$lightboxOverlay.classList.contains('open')) return;
+    if (e.key === 'ArrowLeft')  lightboxPrev();
+    if (e.key === 'ArrowRight') lightboxNext();
+  });
+
+  // 触摸滑动
+  var touchStartX = 0;
+  $lightboxOverlay.addEventListener('touchstart', function (e) { touchStartX = e.touches[0].clientX; });
+  $lightboxOverlay.addEventListener('touchend', function (e) {
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 50) {
+      if (dx > 0) lightboxPrev();
+      else lightboxNext();
+    }
+  });
+
+  // ============================================================
+  // 分享
+  // ============================================================
+  var totalTestCount = parseInt(localStorage.getItem('driftTotalCount')||'0');
+
+  function buildShareCard(character) {
+    $shareCard.innerHTML = '';
+    totalTestCount++;
+
+    var avWrap = document.createElement('div');
+    avWrap.className = 'sc-avatar';
+    if (character.img) {
+      var img = document.createElement('img');
+      img.src = character.img;
+      img.alt = character.name;
+      img.onerror = function () {
+        avWrap.innerHTML = '';
+        var ph = document.createElement('div'); ph.className = 'sc-placeholder'; ph.textContent = character.placeholderChar; avWrap.appendChild(ph);
+      };
+      avWrap.appendChild(img);
+    } else {
+      var ph = document.createElement('div'); ph.className = 'sc-placeholder'; ph.textContent = character.placeholderChar; avWrap.appendChild(ph);
+    }
+    $shareCard.appendChild(avWrap);
+
+    var nameEl = document.createElement('div'); nameEl.className = 'sc-name'; nameEl.textContent = character.name;
+    $shareCard.appendChild(nameEl);
+
+    var schoolEl = document.createElement('div'); schoolEl.className = 'sc-school'; schoolEl.textContent = '「' + character.school + '」';
+    $shareCard.appendChild(schoolEl);
+
+    var summaryEl = document.createElement('div'); summaryEl.className = 'sc-summary'; summaryEl.textContent = character.summary;
+    $shareCard.appendChild(summaryEl);
+
+    var rankEl = document.createElement('div');
+    rankEl.style.cssText = 'font-family:"Helvetica Neue",sans-serif;font-size:0.7rem;color:#aaa;margin-top:8px;letter-spacing:0.1em;text-align:center;';
+    rankEl.textContent = '你是第 ' + totalTestCount + ' 位完成测试的漂流者';
+    $shareCard.appendChild(rankEl);
+  }
+
+  $btnShare.addEventListener('click', function () {
+    if (!matchedCharacter) return;
+    if (typeof html2canvas === 'undefined') {
+      alert('分享功能加载中，请稍后再试……');
+      return;
+    }
+
+    buildShareCard(matchedCharacter);
+
+    setTimeout(function () {
+      html2canvas($shareCard, {
+        backgroundColor: '#000000',
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        width: 500,
+        windowWidth: 500
+      }).then(function (canvas) {
+        const filename = '漂流哲学测验_' + matchedCharacter.name + '.png';
+        try {
+          canvas.toBlob(function (blob) {
+            if (!blob) { shareFallback(canvas, filename); return; }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          }, 'image/png');
+        } catch (e) {
+          shareFallback(canvas, filename);
+        }
+      }).catch(function (err) {
+        console.error('截图失败：', err);
+        alert('截图失败，请稍后重试。');
+      });
+    }, 150);
+  });
+
+  function shareFallback(canvas, filename) {
+    const dataUrl = canvas.toDataURL('image/png');
+    const win = window.open('', '_blank');
+    if (win) {
+      win.document.write(
+        '<img src="' + dataUrl + '" style="max-width:100%;background:#000;" />' +
+        '<p style="color:#aaa;font-family:sans-serif;">右键保存图片 → ' + filename + '</p>'
+      );
+      win.document.title = '漂流少年 · 测验结果';
+    } else {
+      alert('请允许弹出窗口以查看分享图片。');
+    }
+  }
+
+  // ============================================================
+  // 探索区 — 台词 + 计数器 + 卡片 + 画廊
+  // ============================================================
+  const QUOTES = [
+    '「 在世界的尽头，你看见了什么？」',
+    '「 无聊的日常，才是最大的奇迹。」',
+    '「 观测，让世界第一次存在。」',
+    '「 规则，只是某个人随手写下的东西。」',
+    '「 自由，就是选择本身。」',
+    '「 出口，一直都在你自己心里。」',
+    '「 漂流的前方，是地狱还是理想乡？」',
+    '「 你已经不再是观测者了。」',
+  ];
+  let supportCount = 0;
+
+  function renderExploreSections() {
+    renderCharCardsExplore();
+    renderMemories();
+  }
+
+  function renderMemories() {
+    var $grid = document.getElementById('memories-grid');
+    if (!$grid) return;
+    $grid.innerHTML = '';
+    var imgs = ['P1.png','P3.png','P5.png','P9.png','P11.png','P14.png','P6.png','P2.png','P10.png'];
+    imgs.forEach(function (name) {
+      var item = document.createElement('div');
+      item.className = 'memory-item';
+      var img = document.createElement('img');
+      img.src = BASE_PATH + name;
+      img.alt = name;
+      img.loading = 'lazy';
+      item.appendChild(img);
+      $grid.appendChild(item);
+    });
+  }
+
+  function renderCharCardsExplore() {
+    $charGridExplore.innerHTML = '';
+    CHARACTERS.forEach(function (ch) {
+      var card = document.createElement('div');
+      card.className = 'char-card';
+      card.addEventListener('click', function () {
+        openCharDetail(ch);
+      });
+
+      var av = document.createElement('div');
+      av.className = 'char-card-avatar';
+      if (ch.img) {
+        var img = document.createElement('img');
+        img.src = ch.img;
+        img.alt = ch.name;
+        img.onerror = function () {
+          av.innerHTML = '';
+          av.appendChild(createPlaceholder(ch.placeholderChar, 'avatar-placeholder'));
+        };
+        av.appendChild(img);
+      } else {
+        av.appendChild(createPlaceholder(ch.placeholderChar, 'avatar-placeholder'));
+      }
+      card.appendChild(av);
+
+      var nameEl = document.createElement('div');
+      nameEl.className = 'char-card-name';
+      nameEl.textContent = ch.name;
+      card.appendChild(nameEl);
+
+      var descEl = document.createElement('div');
+      descEl.className = 'char-card-desc';
+      descEl.textContent = ch.school;
+      card.appendChild(descEl);
+
+      $charGridExplore.appendChild(card);
+    });
+  }
+
+  function renderGallery() {
+    $galleryGrid.innerHTML = '';
+    var galleryImgs = ['P1.png','P2.png','P3.png','P4.png','P5.png','P6.png','P7.jpg','P8.jpg','P9.png','P10.png','P11.png','P13.png','P14.png','P16.jpg','P17.jpg','P18.jpg'];
+    galleryImgs.forEach(function (name) {
+      var item = document.createElement('div');
+      item.className = 'gallery-item';
+
+      var inner = document.createElement('div');
+      inner.className = 'gallery-item-inner';
+
+      var el = document.createElement('img');
+      el.src = BASE_PATH + name;
+      el.alt = name;
+      el.onerror = function () {
+        item.style.background = '#1a1a2e';
+      };
+      inner.appendChild(el);
+      item.appendChild(inner);
+
+      // 3D 倾斜交互
+      item.addEventListener('mousemove', function (e) {
+        var rect = item.getBoundingClientRect();
+        var x = (e.clientX - rect.left) / rect.width  - 0.5;  // -0.5 ~ 0.5
+        var y = (e.clientY - rect.top)  / rect.height - 0.5;  // -0.5 ~ 0.5
+        gsap.to(inner, {
+          rotateY: x * 18,
+          rotateX: -y * 18,
+          duration: 0.6,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        });
+      });
+
+      item.addEventListener('mouseleave', function () {
+        gsap.to(inner, {
+          rotateY: 0,
+          rotateX: 0,
+          duration: 0.9,
+          ease: 'elastic.out(1, 0.5)',
+          overwrite: 'auto',
+        });
+      });
+
+      item.addEventListener('click', function () {
+        openLightbox(BASE_PATH + name);
+      });
+
+      $galleryGrid.appendChild(item);
+    });
+  }
+
+  // 随机台词
+  $quoteBtn.addEventListener('click', function () {
+    var i = Math.floor(Math.random() * QUOTES.length);
+    $quoteText.style.opacity = '0';
+    setTimeout(function () {
+      $quoteText.textContent = QUOTES[i];
+      $quoteText.style.opacity = '1';
+    }, 200);
+  });
+
+  // 应援计数器
+  $counterBtn.addEventListener('click', function () {
+    supportCount++;
+    $counterNumber.textContent = supportCount;
+    // 点击时数字跳动
+    $counterNumber.style.transform = 'scale(1.15)';
+    setTimeout(function () {
+      $counterNumber.style.transition = 'transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+      $counterNumber.style.transform = 'scale(1)';
+    }, 100);
+  });
+
+  // 导航平滑滚动
+  $mainNav.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var target = document.querySelector(this.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // ============================================================
+  // 重新漂流
+  // ============================================================
+  $btnRestart.addEventListener('click', function () {
+    currentQuestionIndex = 0;
+    totalScores = new Array(CHARACTERS.length).fill(0);
+    quizStarted = false;
+    quizFinished = false;
+    optionLocked = false;
+    matchedCharacter = null;
+    matchedIndex = -1;
+
+    // 恢复简介区元素
+    $introSection.style.display = '';
+    $introDivider.style.display = '';
+    $btnStartQuiz.style.display = '';
+    $introSection.classList.remove('fading');
+    $introDivider.classList.remove('fading');
+    $btnStartQuiz.classList.remove('fading');
+
+    // 重置测验区
+    $quizSection.classList.remove('fading');
+    $quizSection.style.opacity = '1';
+    $quizProgress.textContent = '第 1 / 10 题';
+    $quizQuestion.textContent = '';
+    $quizOptions.innerHTML = '';
+
+    // 返回首页
+    hideOverlays();
+    $entryBtn.classList.remove('fading');
+    $landing.style.display = '';
+    // 滚动回顶部
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // 重置音乐
+    if ($bgMusic) {
+      $bgMusic.pause();
+      $bgMusic.currentTime = 0;
+    }
+
+    setState(STATE.ENTRY);
+  });
+
+  // ============================================================
+  // 启动
+  // ============================================================
+  function init() {
+    setState(STATE.ENTRY);
+    // 首页可见
+    $landing.style.display = '';
+    $entryBtn.classList.remove('fading');
+    $mainNav.classList.add('visible');
+
+    // 覆盖层隐藏
+    hideOverlays();
+
+    resizeCanvas();
+    preloadAnimImages();
+    renderExploreSections();
+  }
+
+  init();
+
+  // ── 开屏 GSAP ────────────────────────────────────────────
+  var $splash = document.getElementById('splash-overlay');
+  if ($splash) {
+    var splashTL = gsap.timeline();
+    var titleChars = document.getElementById('splash-title');
+    if (titleChars) {
+      var txt = titleChars.textContent; titleChars.textContent = '';
+      txt.split('').forEach(function(c){ var s=document.createElement('span');s.textContent=c===' '?' ':c;s.style.display='inline-block';s.style.opacity='0';titleChars.appendChild(s); });
+      splashTL.to(titleChars.querySelectorAll('span'),{opacity:1,duration:0.5,stagger:0.1,ease:'power2.out'});
+    }
+    splashTL.from('.splash-sub',{opacity:0,y:10,duration:0.5,ease:'power2.out'},'-=0.2');
+
+    function dismissSplash(){
+      gsap.to($splash,{y:'-100%',duration:1,ease:'power3.inOut',onComplete:function(){$splash.style.display='none';}});
+      document.querySelectorAll('.landing-section').forEach(function(el){el.classList.remove('hidden-init');});
+      var eb=document.getElementById('hero-enter-btn');if(eb){eb.classList.remove('hidden');eb.addEventListener('click',function(){document.getElementById('characters').scrollIntoView({behavior:'smooth'});});}
+    }
+    $splash.addEventListener('click',dismissSplash);
+    setTimeout(dismissSplash,4000);
+  }
+
+  // ── ScrollTrigger Sections ────────────────────────────────
+  gsap.registerPlugin(ScrollTrigger);
+  document.querySelectorAll('.landing-section').forEach(function(s){
+    gsap.fromTo(s,{opacity:0,y:50},{opacity:1,y:0,duration:0.8,ease:'power2.out',scrollTrigger:{trigger:s,start:'top 85%',once:true}});
+  });
+
+  // ── DRIFT MAP ────────────────────────────────────────────
+  var driftData = {
+    total: 3428,
+    philosophy: [
+      { name: "EXISTENTIALISM", color: "#0047B8", pct: 38, count: 1327 },
+      { name: "SKEPTICISM", color: "#6EC6FF", pct: 22, count: 754 },
+      { name: "IDEALISM", color: "#FF2D2D", pct: 18, count: 617 },
+      { name: "STOICISM", color: "#FFFFFF", pct: 12, count: 411 },
+      { name: "NIHILISM", color: "#999", pct: 10, count: 319 },
+    ],
+    resonance: [
+      { name: "长良", pct: 41 },
+      { name: "希", pct: 28 },
+      { name: "瑞穗", pct: 19 },
+      { name: "朝风", pct: 12 },
+    ],
+    latest: [
+      { name: "Anonymous", type: "EXISTENTIAL DRIFTER", ago: "just now" },
+      { name: "VoidWalker", type: "SKEPTIC DRIFTER", ago: "2 min ago" },
+      { name: "StarGazer", type: "IDEALIST DRIFTER", ago: "5 min ago" },
+      { name: "DeepSea", type: "STOIC DRIFTER", ago: "8 min ago" },
+    ],
+  };
+
+  function renderDriftMap() {
+    var $map = document.getElementById("drift-star-map");
+    if (!$map) return;
+    var dots = 100;
+    for (var i = 0; i < dots; i++) {
+      var dot = document.createElement("div");
+      dot.className = "drift-star-dot";
+      var ph = driftData.philosophy[Math.floor(Math.random() * driftData.philosophy.length)];
+      dot.style.background = ph.color;
+      var size = ph.pct > 30 ? 8 + Math.random() * 10 : ph.pct > 15 ? 5 + Math.random() * 8 : 3 + Math.random() * 5;
+      dot.style.width = size + "px"; dot.style.height = size + "px";
+      dot.style.left = Math.random() * 100 + "%"; dot.style.top = Math.random() * 100 + "%";
+      dot.style.opacity = (0.4 + Math.random() * 0.6);
+      dot.style.boxShadow = "0 0 4px " + ph.color;
+      $map.appendChild(dot);
+      gsap.to(dot, { x: (Math.random()-0.5)*50, y: (Math.random()-0.5)*40, duration: 3+Math.random()*4, repeat: -1, yoyo: true, ease: "sine.inOut", delay: Math.random()*2 });
+    }
+    var $leg = document.getElementById("drift-star-legend");
+    driftData.philosophy.forEach(function(ph){
+      var item = document.createElement("span");
+      item.className = "drift-legend-item";
+      item.innerHTML = "<span class=\"drift-legend-dot\" style=\"background:" + ph.color + "\"></span>" + ph.name + " " + ph.pct + "%";
+      $leg.appendChild(item);
+    });
+    var realTotal = parseInt(localStorage.getItem('driftTotalCount')||'0');
+    document.getElementById("drift-total-num").textContent = String(realTotal).padStart(6,"0");
+    var $bars = document.getElementById("drift-bars");
+    driftData.resonance.forEach(function(r){
+      var row = document.createElement("div"); row.className = "drift-bar-row";
+      var fill = document.createElement("div"); fill.className = "drift-bar-fill"; fill.style.transform = "scaleX(" + (r.pct/100) + ")";
+      row.innerHTML = "<span class=\"drift-bar-name\">" + r.name + "</span><div class=\"drift-bar-track\">" + fill.outerHTML + "</div><span class=\"drift-bar-pct\">" + r.pct + "%</span>";
+      $bars.appendChild(row);
+    });
+  }
+
+  function renderLatestDrifters() {
+    var $list = document.getElementById("drift-latest-list");
+    if (!$list) return;
+    $list.innerHTML = "";
+    driftData.latest.forEach(function(d){
+      var item = document.createElement("div"); item.className = "drift-latest-item";
+      item.textContent = d.name + " became " + d.type + " · " + d.ago;
+      $list.appendChild(item);
+    });
+  }
+
+  function animateDriftMap() {
+    var $sec = document.getElementById("drift-map");
+    if (!$sec) return;
+    var tl = gsap.timeline({ scrollTrigger: { trigger: $sec, start: "top 80%" } });
+    tl.from("#drift-total-label", { opacity: 0, y: 20, duration: 0.5 });
+    tl.from("#drift-total-num", { opacity: 0, scale: 0.8, duration: 0.6, ease: "power3.out" }, "-=0.1");
+    tl.from("#drift-star-map", { opacity: 0, y: 30, duration: 0.7 }, "-=0.1");
+    tl.from("#drift-star-legend", { opacity: 0, duration: 0.5 }, "-=0.2");
+    tl.from(".drift-bar-fill", { scaleX: 0, duration: 0.6, stagger: 0.1, ease: "power2.out" }, "-=0.1");
+    tl.from(".drift-latest-item", { opacity: 0, x: -20, duration: 0.4, stagger: 0.15 }, "-=0.1");
+  }
+
+  renderDriftMap();
+  renderLatestDrifters();
+  // animateDriftMap() 延迟到结果显示后调用
+  var $commentList  = document.getElementById('comment-list');
+  var $commentName  = document.getElementById('comment-name');
+  var $commentMsg   = document.getElementById('comment-msg');
+  var $commentSubmit = document.getElementById('comment-submit');
+  var comments = [];
+
+  function renderComments() {
+    $commentList.innerHTML = '';
+    comments.forEach(function (c, i) {
+      var item = document.createElement('div'); item.className = 'comment-item';
+      var head = document.createElement('div');
+      head.style.cssText = 'font-family:"Courier New",monospace;font-size:0.7rem;color:#aaa;margin-bottom:2px;';
+      head.textContent = '[' + c.date + ' ' + c.time + ']  USER #' + String(c.id).padStart(4,'0');
+      var textEl = document.createElement('div'); textEl.className = 'comment-item-text'; textEl.textContent = '「' + c.text + '」';
+      item.appendChild(head); item.appendChild(textEl);
+      $commentList.appendChild(item);
+    });
+    $commentList.scrollTop = $commentList.scrollHeight;
+  }
+
+  $commentSubmit.addEventListener('click', function () {
+    var name = $commentName.value.trim();
+    var text = $commentMsg.value.trim();
+    if (!name || !text) return;
+    var now = new Date();
+    var d = now.getFullYear()+'.'+String(now.getMonth()+1).padStart(2,'0')+'.'+String(now.getDate()).padStart(2,'0');
+    var t = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    comments.push({ name: name, date: d, time: t, text: text, id: 1900 + comments.length });
+    $commentName.value = ''; $commentMsg.value = '';
+    renderComments();
+  });
+
+  // 四主角插画交互
+  var $illustChars = document.querySelectorAll('.illust-char');
+  var $illustInfo = document.getElementById('illust-info');
+  var activeChar = null;
+
+  var illustTimeline = null;
+
+  function selectChar(el) {
+    if (activeChar === el) { deselectAll(); return; }
+    if (illustTimeline) illustTimeline.kill();
+    deselectAll();
+    activeChar = el;
+
+    // 数据填充
+    var idx = Array.from($illustChars).indexOf(el);
+    document.getElementById('illust-info-id').textContent = String(idx + 1).padStart(2, '0');
+    document.getElementById('illust-info-name').textContent = el.dataset.name;
+    document.getElementById('illust-info-school').textContent = el.dataset.school;
+    document.getElementById('illust-info-summary').textContent = el.dataset.summary;
+    document.getElementById('illust-info-desc').textContent = el.dataset.desc;
+
+    // 连线坐标
+    var sr = el.getBoundingClientRect();
+    var pr = el.parentElement.getBoundingClientRect();
+    var ir = $illustInfo.getBoundingClientRect();
+    var x1 = sr.left - pr.left + sr.width / 2;
+    var y1 = sr.top - pr.top + sr.height;
+    var x2 = ir.left - pr.left + 20;
+    var y2 = ir.top - pr.top;
+    var line = document.getElementById('illust-line-el');
+    line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+
+    // ── GSAP 多阶段动画 ──
+    illustTimeline = gsap.timeline();
+    // 阶段1：白描边爆发
+    illustTimeline.to(el, { duration: 0.3, filter: 'drop-shadow(0 0 12px #fff) drop-shadow(0 0 24px #fff)', ease: 'power2.out' });
+    // 阶段2：描边收缩 + 左移
+    illustTimeline.to(el, { duration: 0.4, x: -6, filter: 'drop-shadow(2px 2px 0 #fff) drop-shadow(-2px -2px 0 #fff) drop-shadow(2px -2px 0 #fff) drop-shadow(-2px 2px 0 #fff)', ease: 'power2.inOut' });
+    el.classList.add('active');
+    // 阶段3：折线生长
+    document.getElementById('illust-line').classList.add('visible');
+    gsap.fromTo(line, { attr: { x2: x1, y2: y1 } }, { attr: { x2: x2, y2: y2 }, duration: 0.4, ease: 'power2.inOut' });
+    // 阶段4：档案卡展开
+    $illustInfo.classList.add('visible');
+    illustTimeline.fromTo($illustInfo, { scaleX: 0, transformOrigin: 'left center' }, { scaleX: 1, duration: 0.4, ease: 'power2.out' }, '-=0.1');
+    // 阶段5：内容逐行
+    var infoEls = $illustInfo.querySelectorAll('.illust-info-label, .illust-info-title, .illust-info-name, .illust-info-school, .illust-info-summary, .illust-info-desc');
+    illustTimeline.fromTo(infoEls, { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.3, stagger: 0.06, ease: 'power2.out' }, '-=0.1');
+  }
+
+  function deselectAll() {
+    if (illustTimeline) illustTimeline.kill();
+    $illustChars.forEach(function (c) { c.classList.remove('active'); gsap.set(c, { x: 0, filter: '' }); });
+    activeChar = null;
+    gsap.to($illustInfo, { opacity: 0, duration: 0.2, onComplete: function(){ $illustInfo.classList.remove('visible'); $illustInfo.style.opacity = ''; $illustInfo.style.transform = ''; }});
+    document.getElementById('illust-line').classList.remove('visible');
+  }
+
+  $illustChars.forEach(function (el) {
+    el.addEventListener('click', function (e) { e.stopPropagation(); selectChar(el); });
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.illust-stage') && !e.target.closest('.illust-info')) deselectAll();
+  });
+
+  // ── GSAP ScrollTrigger ──────────────────────────────────
+  gsap.registerPlugin(ScrollTrigger);
+
+  // 滚动进度条
+  var $progressBar = document.createElement('div');
+  $progressBar.className = 'drift-progress';
+  $progressBar.innerHTML = '<div class="drift-progress-bar"></div><span class="drift-progress-label">漂流进度 <em>0%</em></span>';
+  document.body.appendChild($progressBar);
+
+  gsap.to('.drift-progress-bar', {
+    scaleX: 1,
+    ease: 'none',
+    scrollTrigger: {
+      trigger: 'body',
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 0.3,
+      onUpdate: function (self) {
+        var pct = Math.round(self.progress * 100);
+        $progressBar.querySelector('em').textContent = pct + '%';
+      },
+    },
+  });
+
+  // 每个 Section 独立进入动画
+  document.querySelectorAll('.landing-section').forEach(function (section) {
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top 85%',
+      onEnter: function () {
+        gsap.fromTo(section, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' });
+      },
+      once: true,
+    });
+  });
+
+  document.querySelectorAll('.landing-section.hidden-init').forEach(function (el) {
+    el.style.opacity = '0';
+  });
+
+  console.log('漂流少年哲学测验 — GSAP 升级完成');
+  console.log('流程: 开屏 → 漂流る → Canvas动画(' + ANIM_DUR.TOTAL + 's, P1~P14 + 鼓点闪屏) → 简介 → 测验(' + QUESTIONS.length + '题) → 结果');
+})();
+</script>
+
+<!-- ============================================================
+   p5.js — Hero 几何球体背景
+   ============================================================ -->
+<script>
+var p5Hero = new p5(function (p) {
+  var CLR = ['#0047B8','#0047B8','#0047B8','#0047B8','#0047B8','#0047B8','#0047B8',
+             '#6EC6FF','#6EC6FF','#FFFFFF','#FF2D2D'];
+  var units = [];
+
+  p.setup = function () {
+    var c = p.createCanvas(p.windowWidth, p.windowHeight, p.WEBGL);
+    c.parent('p5-hero');
+    p.angleMode(p.DEGREES);
+
+    var R = 280, step = 22;
+    for (var za = 0; za < 180; za += step) {
+      for (var xa = 0; xa < 360; xa += step) {
+        var t = p.floor(p.random(6));
+        var col = CLR[p.floor(p.random(CLR.length))];
+        var p1, p2;
+        switch (t) {
+          case 0: case 1: p1 = p2 = p.random(8, 20); break;
+          case 2: p1 = p.random(12, 26); p2 = p.random(4, 9); break;
+          case 3: p1 = p.random(14, 30); p2 = p.random(5, 8); break;
+          case 4: p1 = p2 = p.random(12, 24); break;
+          case 5: p1 = p.random(14, 22); p2 = p1 * 0.3; break;
+        }
+        units.push({ za: za, xa: xa, type: t, color: col, p1: p1, p2: p2 });
+      }
+    }
+  };
+
+  p.draw = function () {
+    p.background('#FFFFFF');
+    p.orbitControl();
+    var R = 280;
+    for (var i = 0; i < units.length; i++) {
+      var u = units[i];
+      p.push();
+      p.rotateZ(u.za);
+      p.rotateX(u.xa);
+      p.translate(0, R, 0);
+      p.noStroke();
+      p.fill(u.color);
+      switch (u.type) {
+        case 0: case 1: p.ellipse(0,0,u.p1,u.p2); break;
+        case 2: p.rectMode(p.CENTER); p.rect(0,0,u.p1,u.p2); break;
+        case 3: p.rectMode(p.CENTER); p.rect(0,0,u.p1-u.p2,u.p2); p.ellipse(-u.p1/2+u.p2/2,0,u.p2,u.p2); p.ellipse(u.p1/2-u.p2/2,0,u.p2,u.p2); break;
+        case 4: p.triangle(0,-u.p1/2,-u.p1/2,u.p1/2,u.p1/2,u.p1/2); break;
+        case 5: p.rectMode(p.CENTER); p.rect(0,0,u.p1,u.p2); p.rect(0,0,u.p2,u.p1); break;
+      }
+      p.pop();
+    }
+  };
+
+  p.windowResized = function () {
+    p.resizeCanvas(p.windowWidth, p.windowHeight);
+  };
+});
+</script>
+
+</body>
+</html>
+这是我的结果区的结果展示部分。
+我看到你的结果区了，截图显示的是结果展示区（第四屏），目前有：
+
+标题：「— 你的漂流身份 —」
+
+角色卡片：头像 + 名字（瑞穗）+ 哲学标签（荒诞主义）+ 一句话简介
+
+详细描述：角色背景故事
+
+计数：「你是第 2 位完成测试的漂流者」
+
+操作按钮：「重新测试」和「分享结果」
+
+其他漂流者：横向滚动的角色列表
+
+点击角色后：下方展开详细档案
+
+你提到的「问题」具体是什么？
+从截图看，结果区功能基本正常。请告诉我你遇到的具体问题：
+
+A) 显示问题
+
+角色头像没显示（破图/占位符）
+
+文字排版错乱/重叠
+
+颜色或样式不对
+
+B) 功能问题
+
+点击「重新测试」没反应
+
+点击「分享结果」报错
+
+点击其他漂流者没展开详情
+
+C) 数据问题
+
+匹配的角色不对（和你的预期不符）
+
+计数器数字不对
+
+D) 设计问题
+
+结果区太素/不够有设计感
+
+信息层级不够清晰
+
+想要更丰富的视觉反馈
+
+告诉我具体是哪方面的问题，我来针对性修复。
+
+d。我希望卡牌有卡牌的质感。
+明白。你希望结果区的角色卡牌有「卡牌」的质感，而不是现在这样扁平的矩形。
+
+卡牌质感可以加的层次
+层次	效果	实现方式
+1. 纸张纹理	粗糙/细腻的纸面感	CSS background-image 叠加噪点 SVG 或纹理图
+2. 边缘磨损	卡牌边角有轻微破损/不均匀感	clip-path 不规则切割 或 border-image
+3. 厚度感	卡牌像实体卡片一样有厚度	多层 box-shadow（底部深色 + 侧面高光）
+4. 圆角/倒角	卡片边缘有轻微弧度	border-radius: 4px 12px 4px 12px（不对称）
+5. 表面光泽	卡片有反光/覆膜感	伪元素 ::after + 半透明白色渐变斜向覆盖
+6. 轻微凹凸	文字/头像区域有压印感	box-shadow: inset 内阴影
+7. 背景纹理	卡片背景有细微网格/布纹/水彩纸纹	CSS repeating-linear-gradient 或 SVG 纹理
+8. 立体悬浮	卡片浮在背景上，有投影	box-shadow 多层 + transform: perspective
+你可以选的卡牌风格
+风格 A：复古游戏卡牌（宝可梦/游戏王风）
+圆角边框 + 内部色块分区
+
+卡牌顶部有类型标签（如「漂流者·荒诞主义」）
+
+底部有属性值条
+
+背景有细微的星星/粒子纹理
+
+卡牌边缘有光泽描边
+
+风格 B：塔罗牌风
+深色背景 + 金色边框
+
+角色名用装饰性字体
+
+边缘有几何装饰纹路
+
+卡牌底部有一句拉丁文/哲学格言
+
+整体偏神秘、厚重
+
+风格 C：现代极简收藏卡（运动卡/艺术卡风）
+纯白或浅灰背景
+
+角色头像区域有半透明彩色底块
+
+细黑边框 + 底部色条
+
+信息用无衬线字体，干净利落
+
+卡牌有轻微哑光质感
+
+风格 D：漂流少年手绘风
+手绘感边框（轻微抖动/不规则）
+
+水彩/蜡笔纹理背景
+
+文字有手写感
+
+卡牌边缘有手工剪纸的毛边感
+
+整体偏温暖、文艺
+
+你选哪个风格？
+或者你可以告诉我：
+
+你喜欢哪种卡牌的质感（游戏卡/塔罗牌/收藏卡/手作卡）？
+
+你有参考图吗？（发给我看）
+
+你希望卡牌更精致还是更粗粝？
+
+我根据你的选择，生成结果区卡牌的升级 CSS 代码，你替换进网站就行。
+
+b或者d
+这两个风格可以融合。我把 B（塔罗牌）的神秘厚重 + D（手绘）的温暖粗粝结合起来：
+
+融合后：神秘手绘塔罗风
+关键词：深色底、金边、手绘边框、轻微毛边、粗粝纸张、神秘感
+
+完整的替换代码
+替换你 CSS 中 .result-card 相关的样式：
+
+css
+/* ============================================================
+   结果卡牌 — 神秘手绘塔罗风
+   ============================================================ */
+.result-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  max-width: 340px;
+  width: 100%;
+  padding: 2rem 1.8rem 1.8rem;
+  position: relative;
+  background: #0d0d0d;
+  /* 手绘感金边 — 不对称圆角 + 多层边框 */
+  border: 2px solid #b8860b;
+  border-radius: 4px 16px 4px 16px;
+  box-shadow: 
+    0 0 0 1px rgba(184, 134, 11, 0.3),
+    inset 0 0 30px rgba(184, 134, 11, 0.04),
+    4px 8px 32px rgba(0,0,0,0.6),
+    0 2px 0 #b8860b,
+    0 4px 0 rgba(184,134,11,0.2);
+  transition: box-shadow 0.4s ease, transform 0.3s ease;
+  /* 纸张纹理 — 噪点叠加 */
+  background-image: 
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+}
+
+/* 装饰边框 — 类似塔罗牌的几何纹路 */
+.result-card::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(184, 134, 11, 0.15);
+  border-radius: 2px 12px 2px 12px;
+  pointer-events: none;
+}
+
+/* 顶部装饰 — 金色小徽章 */
+.result-card::after {
+  content: '✦';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #b8860b;
+  font-size: 1.2rem;
+  background: #0d0d0d;
+  padding: 0 12px;
+  letter-spacing: 0.3em;
+}
+
+/* 卡牌顶部标签 */
+.result-card-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Courier New', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  color: rgba(184, 134, 11, 0.5);
+  text-transform: uppercase;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(184, 134, 11, 0.1);
+}
+
+.result-card-top .card-number {
+  color: rgba(255,255,255,0.15);
+  font-size: 0.5rem;
+}
+
+/* 头像 — 带金边光晕 */
+.result-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid rgba(184, 134, 11, 0.4);
+  box-shadow: 
+    0 0 20px rgba(184, 134, 11, 0.08),
+    inset 0 0 20px rgba(184, 134, 11, 0.05);
+  margin-top: 4px;
+}
+
+.result-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 角色名 — 塔罗牌式装饰字体 */
+.result-name {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-align: center;
+  color: #f0e6d3;
+  text-shadow: 0 0 20px rgba(184, 134, 11, 0.08);
+  margin-top: 4px;
+}
+
+/* 哲学标签 — 金色小标 */
+.result-school {
+  font-family: 'Courier New', monospace;
+  font-size: 0.7rem;
+  color: #b8860b;
+  letter-spacing: 0.25em;
+  text-align: center;
+  text-transform: uppercase;
+  background: rgba(184, 134, 11, 0.06);
+  padding: 4px 16px;
+  border: 1px solid rgba(184, 134, 11, 0.12);
+  border-radius: 0;
+  margin-top: -2px;
+}
+
+/* 判词 — 斜体 + 装饰引号 */
+.result-summary {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.7);
+  max-width: 280px;
+  font-style: italic;
+  font-weight: 300;
+  padding: 0 8px;
+  position: relative;
+}
+
+.result-summary::before {
+  content: '❝';
+  color: rgba(184, 134, 11, 0.2);
+  font-size: 1.2rem;
+  margin-right: 4px;
+}
+.result-summary::after {
+  content: '❞';
+  color: rgba(184, 134, 11, 0.2);
+  font-size: 1.2rem;
+  margin-left: 4px;
+}
+
+/* 详细描述 */
+.result-description {
+  font-size: 0.8rem;
+  line-height: 1.9;
+  text-align: justify;
+  color: rgba(255,255,255,0.45);
+  max-width: 480px;
+  width: 100%;
+  padding: 12px 16px;
+  border-left: 1px solid rgba(184, 134, 11, 0.08);
+  border-right: 1px solid rgba(184, 134, 11, 0.08);
+  font-weight: 300;
+}
+
+/* 卡牌底部 — 哲学格言 */
+.result-card-footer {
+  width: 100%;
+  text-align: center;
+  font-family: 'Georgia', serif;
+  font-size: 0.55rem;
+  letter-spacing: 0.15em;
+  color: rgba(184, 134, 11, 0.2);
+  text-transform: uppercase;
+  padding-top: 10px;
+  border-top: 1px solid rgba(184, 134, 11, 0.06);
+  margin-top: 4px;
+}
+
+/* 计数器 — 融入卡牌 */
+.result-counter {
+  font-family: 'Courier New', monospace;
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.2);
+  text-align: center;
+  letter-spacing: 0.15em;
+  margin-top: -4px;
+}
+
+/* 按钮样式 — 与卡牌风格统一 */
+.result-buttons {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.result-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: rgba(255,255,255,0.5);
+  border: 1px solid rgba(184, 134, 11, 0.2);
+  border-radius: 0;
+  padding: 0.6rem 1.6rem;
+  font-size: 0.7rem;
+  font-family: 'Courier New', monospace;
+  cursor: pointer;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+  min-width: 120px;
+  min-height: 44px;
+}
+
+.result-btn:hover {
+  border-color: rgba(184, 134, 11, 0.5);
+  color: #f0e6d3;
+  background: rgba(184, 134, 11, 0.04);
+}
+同时修改 HTML 结构
+找到 #screen-4 里的 .result-card 部分，替换为：
+
+html
+<div class="result-card" id="result-card">
+  <!-- 卡牌顶部标签 -->
+  <div class="result-card-top">
+    <span>✦ 漂流者档案</span>
+    <span class="card-number">#<span id="result-card-number">01</span></span>
+  </div>
+  
+  <div class="result-avatar" id="result-avatar"></div>
+  <div class="result-name" id="result-name"></div>
+  <div class="result-school" id="result-school"></div>
+  <div class="result-summary" id="result-summary"></div>
+  
+  <!-- 卡牌底部格言 -->
+  <div class="result-card-footer">「漂流的前方，是地狱还是理想乡？」</div>
+</div>
+
+<div class="result-description" id="result-description"></div>
+<p class="result-counter" id="result-counter"></p>
+效果预览
+元素	效果
+卡牌底色	深黑 + 细噪点纹理
+边框	金色手绘感（不对称圆角 + 多层阴影）
+头像	金边光晕
+角色名	衬线字体 + 浅金色
+哲学标签	金色小标 + 细边框
+判词	斜体 + ❝❞ 装饰引号
+底部	哲学格言 + 细金线
+按钮	金色细边 + hover 发光
+把上面的 CSS 和 HTML 替换进你的文件，结果卡牌就会有塔罗牌 + 手绘的质感了。
+
+不要结合在一起。分开，先给我d的提示词
+好的，只做 D：漂流少年手绘风。
+
+手绘风卡牌（D）—— 提示词
+把下面这段提示词发给 Claude，专门修改结果区的卡牌样式：
+
+markdown
+# 任务：将结果区卡牌改为「漂流少年手绘风」
+
+请只修改结果区（#screen-4）的 .result-card 及其子元素的样式，其他部分保持不变。
+
+## 手绘风卡牌设计要求
+
+### 整体感觉
+- 温暖、文艺、手工感
+- 像从漂流少年的手账本里撕下来的一页
+- 粗粝、不完美、有温度
+
+### 卡牌容器 (.result-card)
+- 背景色：米白/暖灰 `#F5F0E8`
+- 手绘感边框：用 CSS 模拟蜡笔/铅笔描边，不对称、轻微抖动
+  - 建议：`border: 2px solid #4A3728` + 不规则圆角（`border-radius: 8px 2px 12px 2px`）
+  - 配合 `outline: 1px solid rgba(74,55,40,0.2)` + `outline-offset: 4px`
+- 轻微旋转（`transform: rotate(-0.5deg)`），每张卡略有不同
+- 底部/侧边有手工纸的毛边感（用 `::after` 伪元素模拟）
+- 纸质纹理：叠加噪点 SVG 或 `background-image` 径向渐变模拟纸张纤维
+- 阴影：柔和的铅笔灰投影，不用硬边
+
+### 头像 (.result-avatar)
+- 圆形或手绘不规则圆形（`border-radius: 50% 40% 60% 40%`）
+- 头像外围有一圈手绘蜡笔描边（`box-shadow: 0 0 0 3px #8B7A66`）
+- 整体微微上浮（`margin-top: -12px`），像贴纸贴上去的
+
+### 角色名 (.result-name)
+- 手写风格字体：`'Kalam', 'Patrick Hand', 'Comic Neue', cursive`
+- 颜色：深棕 `#3D2B1F`
+- 字重：正常（`font-weight: 400`）
+- 有轻微手写不规则感（`letter-spacing: 0.04em`）
+
+### 哲学标签 (.result-school)
+- 手绘标签风格：`background: #E8DDD0`，边框为虚线或点状
+- 字体：手写体或等宽手写感
+- 文字颜色：深棕
+- 左上角或右上角有一个手绘小标记（如星号、小花、小圆圈）
+
+### 判词 (.result-summary)
+- 手写体，斜体（`font-style: italic`）
+- 颜色：深灰 `#4A4A4A`
+- 两侧有手绘引号（❝ ❞），但用更粗粝的样式
+
+### 详细描述 (.result-description)
+- 字体：手写体或衬线体，字重轻
+- 颜色：灰褐 `#6B5D4E`
+- 行距宽松（`line-height: 2`）
+- 左侧有一条手绘竖线装饰（`border-left: 2px solid #C4B5A5`），不用太直
+
+### 计数器 (.result-counter)
+- 等宽手写感字体
+- 颜色：浅褐 `#A89888`
+- 像手账里记录的数字
+
+### 按钮 (.result-btn)
+- 手绘边框（虚线或点状）：`border: 2px dashed #8B7A66`
+- 背景：透明或半透明白
+- 文字：手写体，深棕
+- hover 时：边框变为实线，背景微微泛黄
+
+### 整体布局
+- 卡牌内容有宽松留白，像手账排版
+- 各元素位置有轻微偏移，不追求完全居中
+- 整个卡牌有「手作感」，不完美但温暖
+
+## 额外提示
+
+- 如果角色名用了中文，手写体可以用 `'ZCOOL KuaiLe', 'Liu Jian Mao Cao', cursive`
+- 如果需要 Google Font，在 HTML 中引入：`<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">`
+- 所有颜色以暖棕、米白、灰褐为主色调，不用黑色和纯白
+
+## 输出要求
+
+只输出修改后的 CSS 样式（.result-card 及相关的所有子元素样式），不修改 HTML 结构，不修改其他部分的代码。
+把这段提示词发给 Claude，它会生成纯手绘风卡牌的 CSS 代码，替换你现有的 .result-card 相关样式即可。
+
+画廊图片展示模块我想改成正方体在空间缓慢旋转，每个面插入一个图片，可以通过鼠标滚轮放大缩小或者拖拽。
+这个效果很酷，像是把画廊变成一个3D 立方体展览空间。我给你一份完整的提示词，发给 Claude 生成这个模块：
+
+提示词：3D 立方体画廊
+markdown
+# 任务：将画廊模块改为 3D 旋转立方体
+
+请将现有的画廊图片展示模块（#gallery 或 .gallery-section）替换为一个 **3D 立方体画廊**，满足以下要求：
+
+## 一、核心功能
+
+### 1. 3D 立方体
+- 一个在三维空间中缓慢旋转的立方体
+- 立方体的 6 个面，每个面嵌入一张图片
+- 图片从现有的画廊图片列表中读取（路径：`./assets/characters/` 下的 P1.png、P2.png 等）
+- 如果图片不足 6 张，用纯色块 + 文字占位
+
+### 2. 交互控制
+- **鼠标拖拽**：用户可以用鼠标拖拽旋转立方体（上下左右任意角度）
+- **滚轮缩放**：鼠标滚轮可以拉近/拉远视角
+- 拖拽和滚轮操作流畅、有惯性
+
+### 3. 自动旋转
+- 默认状态下，立方体缓慢自动旋转
+- 用户开始拖拽时，自动旋转暂停
+- 用户停止交互 3 秒后，自动旋转恢复
+
+## 二、技术实现
+
+### 使用 Three.js
+- CDN 引入：`https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`
+- 或使用 ES module 方式加载
+
+### 场景设置
+- 背景：透明或与页面背景一致（白色/浅色）
+- 立方体大小：适中，占据画廊区域的主要空间
+- 光照：柔和的环境光 + 点光源，让图片有立体感
+
+### 立方体材质
+- 每个面使用 `MeshStandardMaterial` 或 `MeshLambertMaterial`
+- 图片作为纹理贴图（`map`）
+- 材质有一定光泽（`roughness: 0.4`），但不反光过度
+
+### 控制逻辑
+- 使用 `OrbitControls` 实现拖拽和缩放
+- `autoRotate: true` 实现自动旋转
+- `autoRotateSpeed: 2.0` 旋转速度适中
+
+## 三、样式与布局
+
+### 容器
+- 占据画廊区域（约 500px × 500px，响应式适配）
+- 居中显示，与页面其他模块对齐
+
+### 加载状态
+- 图片加载时显示占位色块
+- 所有图片加载完成后，立方体渐入显示
+
+### 响应式
+- 移动端缩小立方体尺寸
+- 触摸设备支持手势旋转和缩放
+
+## 四、画廊图片列表
+
+从以下路径读取图片（按顺序分配给 6 个面）：
+./assets/characters/P1.png
+./assets/characters/P2.png
+./assets/characters/P3.png
+./assets/characters/P4.png
+./assets/characters/P5.png
+./assets/characters/P6.png
+./assets/characters/P7.jpg
+./assets/characters/P8.jpg
+./assets/characters/P9.png
+./assets/characters/P10.png
+./assets/characters/P11.png
+./assets/characters/P13.png
+./assets/characters/P14.png
+./assets/characters/P16.jpg
+./assets/characters/P17.jpg
+./assets/characters/P18.jpg
+
+text
+
+取前 6 张作为立方体 6 个面的贴图。如果某张图片加载失败，显示占位色块（浅灰色 + 文字 "P1" 等）。
+
+## 五、交互细节
+
+| 操作 | 效果 |
+|------|------|
+| 鼠标拖拽 | 立方体跟随鼠标旋转 |
+| 鼠标滚轮 | 拉近/拉远视角 |
+| 双击 | 重置视角到默认位置 |
+| 触摸拖拽 | 同鼠标拖拽（移动端支持） |
+| 双指捏合 | 缩放（移动端支持） |
+
+## 六、与页面整合
+
+- 保持页面其他模块不变（角色卡片、CTA、评论区等）
+- 只用 3D 立方体替换原有的静态画廊网格
+- 保持导航栏滚动到画廊区域的行为正常
+
+## 七、代码输出要求
+
+生成一个独立的模块代码，包含：
+1. Three.js 场景初始化
+2. 立方体创建 + 纹理映射
+3. OrbitControls 控制
+4. 响应式适配
+5. 自动旋转逻辑
+
+可以直接嵌入到现有 HTML 中，或用 `<script>` 标签引入。
+
+## 八、可选增强（如果实现难度不大）
+
+- 立方体面与面之间有细微的边框缝隙（类似相框）
+- 鼠标悬停某个面时，该面微微突出或发光
+- 点击某个面时，该面转向正面并暂停旋转（类似选中）
+使用说明
+复制提示词发给 Claude
+
+把生成的代码插入到你的 HTML 中（替换原来的 #gallery 或 .gallery-section）
+
+确保 Three.js CDN 加载成功
+
+预览效果
+功能	效果
+默认状态	立方体缓慢自转，展示 6 张图片
+鼠标拖拽	任意角度旋转查看
+滚轮缩放	拉近看细节，拉远看全貌
+双击	一键复位
+移动端	手势拖拽 + 双指缩放
+需要我把这个提示词进一步细化，或者调整任何参数吗？
+
+我让ai生成demo给我我觉得很ok，让它整合进网站结果就不显示了，怎么排查
+这个问题很常见，3D 库（Three.js）整合进大网站时容易出问题。我给你一套系统排查步骤，按顺序操作：
+
+排查步骤
+第 1 步：检查控制台报错
+打开浏览器开发者工具（F12）→ 切换到 Console 标签，刷新页面，看有没有红色报错。
+
+常见报错及含义：
+
+报错信息	可能原因
+THREE is not defined	Three.js CDN 没加载成功
+OrbitControls is not defined	OrbitControls 没引入或加载顺序不对
+Cannot read property 'appendChild' of null	容器 DOM 元素没找到
+Texture has been disposed	图片加载问题
+WebGL: INVALID_VALUE	Canvas 尺寸或参数问题
+如果有报错，把报错信息发给我。
+
+第 2 步：检查容器是否存在
+在你的 HTML 中，画廊容器元素可能被删掉了，或者 ID 名字和脚本里对不上。
+
+在 Console 中输入：
+
+javascript
+document.getElementById('gallery-container')
+// 或者你容器用的 ID
+如果返回 null，说明容器不存在。检查 HTML 里有没有 <div id="gallery-container"> 或你用的其他 ID。
+
+第 3 步：检查 Canvas 是否被覆盖
+Three.js 会在容器里创建一个 <canvas>。在 Console 中输入：
+
+javascript
+document.querySelector('#gallery-container canvas')
+如果返回 null，说明 Three.js 没有成功挂载。
+
+如果返回了 canvas 元素，但你看不到，可能是：
+
+z-index 太低：被其他元素盖住了
+
+尺寸为 0：容器没有宽高
+
+display: none：容器被隐藏了
+
+第 4 步：检查容器尺寸
+Three.js 场景需要容器有明确的宽高。在 Console 中输入：
+
+javascript
+const el = document.getElementById('gallery-container');
+console.log(el.offsetWidth, el.offsetHeight);
+如果输出 0 0，说明容器没有尺寸。确保 CSS 中：
+
+css
+#gallery-container {
+  width: 100%;
+  min-height: 500px;
+  /* 或固定高度 */
+}
+第 5 步：检查加载顺序
+Three.js 需要在脚本执行前加载完成。确保 CDN 在你的模块脚本之前引入：
+
+html
+<!-- 先加载 Three.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- 再加载 OrbitControls -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<!-- 最后是你的画廊脚本 -->
+<script src="gallery.js"></script>
+如果是 ES Module 方式，用 importmap 或动态导入。
+
+第 6 步：隔离测试
+把画廊相关的代码单独抽出来，放在一个独立的 HTML 文件中测试。如果独立文件能跑，说明和主网站有冲突；如果独立文件也不能跑，说明代码本身有问题。
+
+第 7 步：常见冲突检查
+冲突源	解决方法
+GSAP 操作了同一个容器	检查 GSAP 是否对 #gallery-container 做了动画，可能把尺寸改了
+CSS 的 transform 影响 canvas	检查父元素有没有 transform 或 perspective，会影响 Three.js 的 3D 空间
+多个 Three.js 实例	检查是否重复初始化
+浏览器 WebGL 不支持	极少数情况，换个浏览器试试
+快速诊断脚本
+在 Console 中粘贴下面这段代码，一次性检查多个问题：
+
+javascript
+(function checkThreeGallery() {
+  console.log('=== Three.js 画廊诊断 ===');
+  
+  // 1. 检查 Three.js 是否加载
+  console.log('THREE 是否定义:', typeof THREE !== 'undefined');
+  
+  // 2. 检查容器
+  const container = document.getElementById('gallery-container') || document.querySelector('.gallery-3d');
+  console.log('容器元素:', container);
+  if (container) {
+    console.log('容器尺寸:', container.offsetWidth, 'x', container.offsetHeight);
+    console.log('容器 display:', getComputedStyle(container).display);
+    console.log('容器 visibility:', getComputedStyle(container).visibility);
+  }
+  
+  // 3. 检查 Canvas
+  const canvas = document.querySelector('#gallery-container canvas, .gallery-3d canvas');
+  console.log('Canvas 元素:', canvas);
+  if (canvas) {
+    console.log('Canvas 尺寸:', canvas.width, 'x', canvas.height);
+    console.log('Canvas 样式尺寸:', canvas.style.width, canvas.style.height);
+  }
+  
+  // 4. 检查报错
+  console.log('检查完成，请查看上方是否有红色报错。');
+})();
+把输出结果发给我，我帮你定位具体问题。
+
+你现在可以：
+
+先打开控制台，把红色报错信息发给我
+
+或者运行上面的诊断脚本，把结果发给我
+
+rangai自己诊断，给我提示词
+text
+# 任务：诊断并修复 Three.js 3D 画廊不显示的问题
+
+## 背景
+你之前帮我生成了一个 3D 立方体画廊模块，使用 Three.js 实现。在独立 demo 中运行正常，但整合到主网站后，画廊区域不显示任何内容（空白/不可见）。
+
+## 请你现在执行以下诊断操作
+
+### 第一步：自我检查
+请检查你生成的代码中是否有以下常见问题：
+
+1. **容器元素是否存在**
+   - 检查 `document.getElementById('gallery-container')` 是否返回了有效的 DOM 元素
+   - 检查容器在页面加载时是否已经存在于 DOM 中（不是动态生成的）
+
+2. **容器尺寸是否正常**
+   - 检查容器的 `offsetWidth` 和 `offsetHeight` 是否大于 0
+   - 检查容器的 CSS `display` 是否为 `none` 或 `visibility` 是否为 `hidden`
+   - 检查容器是否有明确的 `width` 和 `height` 或 `min-height`
+
+3. **Three.js 库是否加载成功**
+   - 检查 `typeof THREE !== 'undefined'` 是否为 `true`
+   - 如果是 CDN 加载，检查网络请求是否成功（状态码 200）
+   - 检查加载顺序是否正确（Three.js → OrbitControls → 你的脚本）
+
+4. **Canvas 是否被创建**
+   - 检查容器内是否有 `<canvas>` 元素
+   - 如果有，检查 canvas 的 `width` 和 `height` 是否大于 0
+   - 检查 canvas 的 CSS `display` 是否为 `block`
+
+5. **渲染器是否正确挂载**
+   - 检查 `renderer.domElement` 是否被正确添加到容器
+   - 检查 `renderer.setSize()` 是否被调用
+
+6. **相机位置**
+   - 检查相机是否在立方体前方（`camera.position.z` 是否为正值）
+   - 检查相机的 `near` 和 `far` 平面是否合理
+
+7. **光照**
+   - 检查是否有环境光或方向光
+   - 如果只有点光源，检查光源位置是否在场景内
+
+8. **材质/纹理**
+   - 检查图片路径是否正确（相对于当前页面）
+   - 检查图片是否加载成功（`TextureLoader` 的 `onError` 回调）
+   - 如果图片加载失败，是否有备用颜色/占位
+
+9. **动画循环**
+   - 检查 `requestAnimationFrame` 循环是否启动
+   - 检查 `renderer.render(scene, camera)` 是否在循环中被调用
+
+10. **冲突检查**
+    - 检查页面是否有其他库（如 GSAP）操作了同一个容器或父元素
+    - 检查父元素是否有 `transform`、`perspective` 或 `overflow: hidden` 影响显示
+    - 检查是否有 CSS 覆盖了 canvas 的样式（如 `opacity: 0`、`z-index: -1`）
+
+### 第二步：生成修复方案
+
+根据以上诊断结果，请：
+
+1. **列出具体问题**：告诉我哪些检查项失败了，以及具体的现象
+2. **提供修复代码**：针对问题给出修正后的完整画廊模块代码
+3. **添加防御性代码**：包括：
+   - 容器存在性检查
+   - 尺寸变化时的自适应（ResizeObserver）
+   - 图片加载失败的备用方案
+   - 初始化延迟（确保 DOM 完全加载）
+
+### 第三步：输出格式
+
+请输出：
+
+1. **诊断报告**：逐项列出检查结果（✅ 通过 / ❌ 失败），失败的给出具体值
+2. **问题分析**：说明最可能的原因
+3. **修复后的完整代码**：可直接替换原画廊模块的代码
+4. **集成说明**：如何将修复后的代码嵌入主网站
+
+## 约束条件
+- 不要修改主网站的其他模块
+- 保持与现有页面风格一致
+- 修复后确保独立 demo 和整合版本都能正常工作
+- 添加 `console.log` 调试信息，方便进一步排查
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D 立方体画廊</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { width:100%; height:100%; background:#FFFFFF; overflow:hidden; font-family:"Helvetica Neue","Arial Black",sans-serif; }
+.header { position:fixed; top:24px; left:32px; z-index:10; }
+.header h1 { font-size:clamp(1rem,2vw,1.3rem); font-weight:800; letter-spacing:0.2em; color:#0047B8; text-transform:uppercase; }
+.container { width:100%; height:100vh; }
+.hint { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:10; font-size:0.7rem; font-weight:700; color:#ccc; letter-spacing:0.2em; text-transform:uppercase; pointer-events:none; }
+.loading { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:#FFFFFF; z-index:999; transition:opacity 0.5s; font-size:0.8rem; color:#999; letter-spacing:0.15em; }
+.loading.hidden { opacity:0; pointer-events:none; }
+</style>
+</head>
+<body>
+<div class="header"><h1>DRIFT CUBE</h1></div>
+<div class="container" id="container"></div>
+<div class="hint">拖拽旋转 &middot; 滚轮缩放 &middot; 双击重置</div>
+<div class="loading" id="loading">LOADING ...</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+var c=document.getElementById('container');if(!c)return;
+var W=c.clientWidth,H=c.clientHeight;
+var scene=new THREE.Scene();scene.background=new THREE.Color('#FFFFFF');
+var camera=new THREE.PerspectiveCamera(45,W/H,1,2000);camera.position.set(0,0,800);
+var renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(W,H);renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));c.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,0.8));
+var dir=new THREE.DirectionalLight(0xffffff,0.5);dir.position.set(1,1,1);scene.add(dir);
+var cubeGeo=new THREE.BoxGeometry(340,340,340);
+var fallbackColors=['#0047B8','#6EC6FF','#FF2D2D','#111111','#6EC6FF','#0047B8'];
+var pool=['P1.png','P2.png','P3.png','P4.png','P5.png','P6.png','P7.jpg','P8.jpg','P9.png','P10.png','P11.png','P13.png','P14.png','P16.jpg','P17.jpg','P18.jpg'];
+pool.sort(function(){return Math.random()-0.5});var imgs=pool.slice(0,6);
+var base='./assets/characters/',loaded=0,textures=[],built=false;
+function buildCube(mats){
+if(built)return;built=true;
+var m=mats||fallbackColors.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.4});});
+var cube=new THREE.Mesh(cubeGeo,m);scene.add(cube);
+document.getElementById('loading').classList.add('hidden');
+var controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=0.08;controls.autoRotate=true;controls.autoRotateSpeed=2.0;controls.minDistance=400;controls.maxDistance=1200;
+var autoRot=true,idleTimer;
+controls.addEventListener('start',function(){autoRot=false;clearTimeout(idleTimer);});
+controls.addEventListener('end',function(){idleTimer=setTimeout(function(){autoRot=true;},3000);});
+renderer.domElement.addEventListener('dblclick',function(){var s=camera.position,st=performance.now();(function step(ts){var p=Math.min((ts-st)/1000,1),e=1-Math.pow(1-p,3);camera.position.set(s.x+(0-s.x)*e,s.y+(0-s.y)*e,s.z+(800-s.z)*e);if(p<1)requestAnimationFrame(step);})(st);});
+function animate(){requestAnimationFrame(animate);if(autoRot)controls.autoRotate=true;controls.update();renderer.render(scene,camera);}
+animate();
+}
+var loader=new THREE.TextureLoader();
+imgs.forEach(function(f,i){loader.load(base+f,function(tex){textures[i]=tex;loaded++;if(loaded>=6){var m=textures.map(function(t,i){return t?new THREE.MeshStandardMaterial({map:t,roughness:0.4,metalness:0.05}):new THREE.MeshStandardMaterial({color:fallbackColors[i],roughness:0.4});});buildCube(m);}},undefined,function(){textures[i]=null;loaded++;if(loaded>=6)buildCube();});});
+setTimeout(function(){buildCube();},3000);
+window.addEventListener('resize',function(){var w=c.clientWidth,h=c.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);});
+})();
+</script>
+</body>
+</html>
+又进不去了
+我看了一下你的代码，单独打开其实能跑。整合进主网站后不显示，是因为代码里写死了 #container 这个 ID，而你的主网站里没有这个元素。
+
+直接把这段代码给你，复制替换你主网站里画廊相关的部分就行：
+html
+<!-- ============================================================
+   画廊区 — 3D 立方体（替换原来的 #gallery 部分）
+   ============================================================ -->
+<section id="gallery" class="gallery-section landing-section hidden-init" style="padding:80px 24px;max-width:1100px;width:100%;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+  <h2 class="section-title" style="margin-bottom:48px;">— 漂 浮 记 忆 —</h2>
+  <div id="cube-container" style="width:100%;height:70vh;min-height:420px;position:relative;background:#FFFFFF;border:1px solid #eee;"></div>
+  <p style="margin-top:20px;font-size:0.7rem;color:#ccc;letter-spacing:0.15em;text-transform:uppercase;font-weight:700;">拖拽旋转 · 滚轮缩放 · 双击重置</p>
+</section>
+替换后的 JS 脚本（放在页面底部，</body> 之前）：
+html
+<script>
+(function() {
+  // ---- 只在 #cube-container 存在时初始化 ----
+  var container = document.getElementById('cube-container');
+  if (!container) return;
+
+  // ---- 读取尺寸 ----
+  var W = container.clientWidth;
+  var H = container.clientHeight;
+  if (W < 1 || H < 1) { W = Math.max(container.offsetWidth, 600); H = Math.max(container.offsetHeight, 400); }
+
+  // ---- Three.js 场景 ----
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color('#FFFFFF');
+
+  var camera = new THREE.PerspectiveCamera(45, W / H, 1, 2000);
+  camera.position.set(0, 0, 800);
+
+  var renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(W, H);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  container.appendChild(renderer.domElement);
+
+  // ---- 灯光 ----
+  scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+  var dir = new THREE.DirectionalLight(0xffffff, 0.5);
+  dir.position.set(1, 1, 1);
+  scene.add(dir);
+
+  // ---- 立方体 ----
+  var cubeGeo = new THREE.BoxGeometry(320, 320, 320);
+  var fallbackColors = ['#0047B8','#6EC6FF','#FF2D2D','#111111','#6EC6FF','#0047B8'];
+  var pool = ['P1.png','P2.png','P3.png','P4.png','P5.png','P6.png','P7.jpg','P8.jpg','P9.png','P10.png','P11.png','P13.png','P14.png','P16.jpg','P17.jpg','P18.jpg'];
+  // 打乱取前6张
+  for (var i = pool.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+  var imgs = pool.slice(0, 6);
+  var base = './assets/characters/';
+  var loaded = 0;
+  var textures = [];
+  var built = false;
+  var cube = null;
+  var controls = null;
+  var autoRot = true;
+  var idleTimer = null;
+
+  function buildCube(mats) {
+    if (built) return;
+    built = true;
+    var m = mats || fallbackColors.map(function(c) {
+      return new THREE.MeshStandardMaterial({ color: c, roughness: 0.4 });
+    });
+    cube = new THREE.Mesh(cubeGeo, m);
+    scene.add(cube);
+
+    // ---- OrbitControls ----
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 2.0;
+    controls.minDistance = 350;
+    controls.maxDistance = 1200;
+
+    controls.addEventListener('start', function() {
+      autoRot = false;
+      clearTimeout(idleTimer);
+    });
+    controls.addEventListener('end', function() {
+      idleTimer = setTimeout(function() {
+        autoRot = true;
+      }, 3000);
+    });
+
+    // ---- 双击重置 ----
+    renderer.domElement.addEventListener('dblclick', function() {
+      var s = camera.position;
+      var st = performance.now();
+      (function step(ts) {
+        var p = Math.min((ts - st) / 1000, 1);
+        var e = 1 - Math.pow(1 - p, 3);
+        camera.position.set(
+          s.x + (0 - s.x) * e,
+          s.y + (0 - s.y) * e,
+          s.z + (800 - s.z) * e
+        );
+        if (p < 1) requestAnimationFrame(step);
+      })(st);
+    });
+
+    // ---- 加载隐藏 ----
+    var loading = document.querySelector('.loading');
+    if (loading) loading.classList.add('hidden');
+
+    // ---- 动画循环 ----
+    function animate() {
+      requestAnimationFrame(animate);
+      if (controls) {
+        if (autoRot) controls.autoRotate = true;
+        controls.update();
+      }
+      renderer.render(scene, camera);
+    }
+    animate();
+  }
+
+  // ---- 加载纹理 ----
+  var loader = new THREE.TextureLoader();
+  imgs.forEach(function(f, i) {
+    loader.load(base + f, function(tex) {
+      textures[i] = tex;
+      loaded++;
+      if (loaded >= 6) {
+        var m = textures.map(function(t, idx) {
+          return t
+            ? new THREE.MeshStandardMaterial({ map: t, roughness: 0.4, metalness: 0.05 })
+            : new THREE.MeshStandardMaterial({ color: fallbackColors[idx], roughness: 0.4 });
+        });
+        buildCube(m);
+      }
+    }, undefined, function() {
+      textures[i] = null;
+      loaded++;
+      if (loaded >= 6) buildCube();
+    });
+  });
+
+  // ---- 超时兜底 ----
+  setTimeout(function() { buildCube(); }, 3000);
+
+  // ---- 窗口自适应 ----
+  function resizeCube() {
+    var w = container.clientWidth;
+    var h = container.clientHeight;
+    if (w < 1) w = 600;
+    if (h < 1) h = 400;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+  window.addEventListener('resize', resizeCube);
+  // 用 ResizeObserver 更精确（可选）
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function() { resizeCube(); });
+    ro.observe(container);
+  }
+})();
+</script>
+整合说明
+在 HTML 中找到原来的画廊区域（#gallery 或 .gallery-section），用我上面给的 <section id="gallery"> 整块替换
+
+在页面底部 </body> 前，把我给的 JS 脚本粘贴进去
+
+确保 Three.js CDN 已经加载（在你的 <head> 或 </body> 前加上）：
+
+html
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+如果还不显示
+打开控制台（F12），把红色报错发我，或者运行：
+
+javascript
+console.log(document.getElementById('cube-container'));
+看看输出是元素还是 null。
+
