@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>漂流少年 · 哲学测验</title>
 <style>
 /* ============================================================
@@ -24,6 +24,8 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
+img, canvas, video, iframe { max-width: 100%; }
+
 :focus-visible { outline: 2px solid #0047B8; outline-offset: 2px; }
 :focus:not(:focus-visible) { outline: none; }
 
@@ -33,6 +35,8 @@ html {
   font-family: var(--font-body);
   line-height: 1.5;
   scroll-behavior: smooth;
+  height: 100vh;
+  height: 100dvh;
 }
 
 body {
@@ -40,11 +44,14 @@ body {
   overflow-x: hidden;
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 100%;
 }
 
 /* 全屏容器 */
 .screen {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1184,6 +1191,7 @@ body {
 
 .quiz-overlay .screen {
   min-height: 100vh;
+  min-height: 100dvh;
   background: #FFFFFF;
   color: #1a1a1a;
 }
@@ -1665,27 +1673,6 @@ body {
   <input type="text" name="completed-at">
 </form>
 
-<!-- Giscus 评论区：基于 GitHub Discussions -->
-<section id="discussion" class="about-section">
-  <h2 class="section-title">— 评论区 —</h2>
-  <div class="giscus">
-    <script src="https://giscus.app/client.js"
-            data-repo="222Zzzz/222Zzzz.github.io"
-            data-repo-id="R_kgDOWPIkog"
-            data-category="General"
-            data-category-id="DIC_kwDOWPIkos4DNTYu"
-            data-mapping="pathname"
-            data-strict="0"
-            data-reactions-enabled="1"
-            data-emit-metadata="0"
-            data-input-position="bottom"
-            data-theme="preferred_color_scheme"
-            data-lang="zh-CN"
-            crossorigin="anonymous"
-            async></script>
-  </div>
-</section>
-
 <!-- ============================================================
    Canvas 动画覆盖层
    ============================================================ -->
@@ -1780,15 +1767,10 @@ body {
 
   </section>
 
-  <!-- 评论区 -->
+  <!-- 评论区：仅测验结果页展示，使用 Twikoo -->
   <section class="comment-section" id="comment-section" style="display:none">
     <h2 class="comment-title">DRIFT LOG // 漂流记录</h2>
-    <div class="comment-list" id="comment-list"></div>
-    <div class="comment-form">
-      <input class="comment-input" id="comment-name" placeholder="你的名字" maxlength="20">
-      <textarea class="comment-textarea" id="comment-msg" placeholder="写下你的感想..." rows="3" maxlength="300"></textarea>
-      <button class="comment-submit" id="comment-submit">发 布</button>
-    </div>
+    <div id="twikoo-container" class="twikoo-container"></div>
   </section>
 
 </div>
@@ -1847,6 +1829,8 @@ body {
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<!-- Twikoo 匿名评论系统 -->
+<script src="https://cdn.jsdelivr.net/npm/twikoo@1.6.39/dist/twikoo.min.js"></script>
 
 <script>
 (function () {
@@ -2214,6 +2198,29 @@ body {
     $screen4.style.display = '';
     $screen4.classList.add('active');
     setTimeout(function () { scrollTo($screen4); }, 100);
+  }
+
+  const TWIKOO_ENV_ID = 'YOUR_TWIKOO_ENV_ID';
+  let twikooInitialized = false;
+  function initResultComments() {
+    var container = document.getElementById('twikoo-container');
+    if (!container || twikooInitialized) return;
+    if (!window.twikoo || TWIKOO_ENV_ID.indexOf('YOUR_') === 0) {
+      container.innerHTML = '<p style="font-size:0.85rem;color:#888;line-height:1.7;text-align:center;padding:1rem 0;">评论区后端待配置：请将 TWIKOO_ENV_ID 替换为你的 Twikoo envId。</p>';
+      twikooInitialized = true;
+      return;
+    }
+    twikooInitialized = true;
+    try {
+      window.twikoo.init({
+        envId: TWIKOO_ENV_ID,
+        el: '#twikoo-container',
+        path: location.pathname,
+        lang: 'zh-CN'
+      }).catch(function (err) { console.warn('Twikoo 初始化失败：', err); });
+    } catch (err) {
+      console.warn('Twikoo 初始化失败：', err);
+    }
   }
 
   // ============================================================
@@ -2852,6 +2859,7 @@ body {
 
       var dm = document.getElementById('drift-map'); if(dm) dm.style.display = '';
       var cs = document.getElementById('comment-section'); if(cs) cs.style.display = '';
+      if (typeof initResultComments === 'function') initResultComments();
       setTimeout(function(){ if(typeof animateDriftMap==='function') animateDriftMap(); }, 200);
     }, 3600);
 
@@ -3216,6 +3224,105 @@ body {
     '「 你已经不再是观测者了。」',
   ];
   let supportCount = 0;
+  let supportCountReady = false;
+  const COUNTAPI_BASE = 'https://api.countapi.xyz';
+  const COUNTAPI_NAMESPACE = 'sonnyboy-222zzzz-github-io';
+  const COUNTAPI_KEY = 'support-count';
+  const SUPPORT_LOCAL_KEY = 'driftSupportCount';
+  const FIREBASE_CONFIG = {
+    apiKey: '',
+    authDomain: '',
+    databaseURL: '',
+    projectId: '',
+    storageBucket: '',
+    messagingSenderId: '',
+    appId: ''
+  };
+
+  function setSupportCount(value) {
+    var n = parseInt(value, 10);
+    if (!Number.isFinite(n)) return;
+    supportCount = n;
+    $counterNumber.textContent = n;
+    try { localStorage.setItem(SUPPORT_LOCAL_KEY, String(n)); } catch (e) {}
+  }
+
+  function firebaseReady() {
+    return !!(window.firebase && window.firebase.database && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL);
+  }
+
+  async function loadSupportCount() {
+    try {
+      var res = await fetch(COUNTAPI_BASE + '/get/' + COUNTAPI_NAMESPACE + '/' + COUNTAPI_KEY);
+      if (res.ok) {
+        var data = await res.json();
+        var value = parseInt(data && data.value, 10);
+        if (Number.isFinite(value)) {
+          setSupportCount(value);
+          supportCountReady = true;
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn('CountAPI 读取失败，使用本地/Firebase 兜底：', e);
+    }
+
+    if (firebaseReady()) {
+      try {
+        window.firebase.database().ref('supportCount').once('value').then(function (snap) {
+          var value = parseInt(snap.val(), 10);
+          if (Number.isFinite(value)) setSupportCount(value);
+        });
+        return;
+      } catch (e) {
+        console.warn('Firebase 读取失败，使用本地兜底：', e);
+      }
+    }
+
+    try {
+      var local = parseInt(localStorage.getItem(SUPPORT_LOCAL_KEY) || '0', 10);
+      if (Number.isFinite(local)) setSupportCount(local);
+    } catch (e) {}
+  }
+
+  async function incrementSupportCount() {
+    setSupportCount(supportCount + 1);
+    $counterNumber.style.transform = 'scale(1.15)';
+    setTimeout(function () {
+      $counterNumber.style.transition = 'transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+      $counterNumber.style.transform = 'scale(1)';
+    }, 100);
+
+    try {
+      var res = await fetch(COUNTAPI_BASE + '/hit/' + COUNTAPI_NAMESPACE + '/' + COUNTAPI_KEY);
+      if (res.ok) {
+        var data = await res.json();
+        var value = parseInt(data && data.value, 10);
+        if (Number.isFinite(value)) {
+          setSupportCount(value);
+          supportCountReady = true;
+          return;
+        }
+      }
+      throw new Error('CountAPI hit failed');
+    } catch (e) {
+      console.warn('CountAPI 写入失败，使用本地/Firebase 兜底：', e);
+    }
+
+    if (firebaseReady()) {
+      try {
+        var ref = window.firebase.database().ref('supportCount');
+        ref.transaction(function (current) { return (parseInt(current, 10) || 0) + 1; });
+        return;
+      } catch (e) {
+        console.warn('Firebase 写入失败，使用本地兜底：', e);
+      }
+    }
+
+    try { localStorage.setItem(SUPPORT_LOCAL_KEY, String(supportCount)); } catch (e) {}
+  }
+
+  loadSupportCount();
 
   function renderExploreSections() {
     renderCharCardsExplore();
@@ -3339,16 +3446,9 @@ body {
     }, 200);
   });
 
-  // 应援计数器
+  // 应援计数器：刷新后通过 CountAPI / Firebase / localStorage 保留
   $counterBtn.addEventListener('click', function () {
-    supportCount++;
-    $counterNumber.textContent = supportCount;
-    // 点击时数字跳动
-    $counterNumber.style.transform = 'scale(1.15)';
-    setTimeout(function () {
-      $counterNumber.style.transition = 'transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
-      $counterNumber.style.transform = 'scale(1)';
-    }, 100);
+    incrementSupportCount();
   });
 
   // 导航平滑滚动
@@ -3591,33 +3691,35 @@ body {
   var $commentName  = document.getElementById('comment-name');
   var $commentMsg   = document.getElementById('comment-msg');
   var $commentSubmit = document.getElementById('comment-submit');
-  var comments = [];
+  if ($commentList && $commentName && $commentMsg && $commentSubmit) {
+    var comments = [];
 
-  function renderComments() {
-    $commentList.innerHTML = '';
-    comments.forEach(function (c, i) {
-      var item = document.createElement('div'); item.className = 'comment-item';
-      var head = document.createElement('div');
-      head.style.cssText = 'font-family:"Helvetica Neue","Arial Black",sans-serif;font-size:0.65rem;font-weight:700;color:#aaa;letter-spacing:0.08em;margin-bottom:2px;';
-      head.textContent = '[' + c.date + ' ' + c.time + ']  USER #' + String(c.id).padStart(4,'0');
-      var textEl = document.createElement('div'); textEl.className = 'comment-item-text'; textEl.textContent = '「' + c.text + '」';
-      item.appendChild(head); item.appendChild(textEl);
-      $commentList.appendChild(item);
+    function renderComments() {
+      $commentList.innerHTML = '';
+      comments.forEach(function (c, i) {
+        var item = document.createElement('div'); item.className = 'comment-item';
+        var head = document.createElement('div');
+        head.style.cssText = 'font-family:"Helvetica Neue","Arial Black",sans-serif;font-size:0.65rem;font-weight:700;color:#aaa;letter-spacing:0.08em;margin-bottom:2px;';
+        head.textContent = '[' + c.date + ' ' + c.time + ']  USER #' + String(c.id).padStart(4,'0');
+        var textEl = document.createElement('div'); textEl.className = 'comment-item-text'; textEl.textContent = '「' + c.text + '」';
+        item.appendChild(head); item.appendChild(textEl);
+        $commentList.appendChild(item);
+      });
+      $commentList.scrollTop = $commentList.scrollHeight;
+    }
+
+    $commentSubmit.addEventListener('click', function () {
+      var name = $commentName.value.trim();
+      var text = $commentMsg.value.trim();
+      if (!name || !text) return;
+      var now = new Date();
+      var d = now.getFullYear()+'.'+String(now.getMonth()+1).padStart(2,'0')+'.'+String(now.getDate()).padStart(2,'0');
+      var t = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+      comments.push({ name: name, date: d, time: t, text: text, id: 1900 + comments.length });
+      $commentName.value = ''; $commentMsg.value = '';
+      renderComments();
     });
-    $commentList.scrollTop = $commentList.scrollHeight;
   }
-
-  $commentSubmit.addEventListener('click', function () {
-    var name = $commentName.value.trim();
-    var text = $commentMsg.value.trim();
-    if (!name || !text) return;
-    var now = new Date();
-    var d = now.getFullYear()+'.'+String(now.getMonth()+1).padStart(2,'0')+'.'+String(now.getDate()).padStart(2,'0');
-    var t = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-    comments.push({ name: name, date: d, time: t, text: text, id: 1900 + comments.length });
-    $commentName.value = ''; $commentMsg.value = '';
-    renderComments();
-  });
 
   // 四主角插画交互
   var $illustChars = document.querySelectorAll('.illust-char');
