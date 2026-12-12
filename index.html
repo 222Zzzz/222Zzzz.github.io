@@ -1654,6 +1654,38 @@ body {
 
 </main>
 
+<!-- Netlify Forms：供构建机器人识别的静态测试数据表单 -->
+<form name="test-data" method="POST" data-netlify="true" hidden>
+  <input type="hidden" name="form-name" value="test-data">
+  <input type="text" name="character">
+  <input type="text" name="school">
+  <input type="text" name="philosophy">
+  <input type="text" name="scores">
+  <textarea name="answers"></textarea>
+  <input type="text" name="completed-at">
+</form>
+
+<!-- Giscus 评论区：配置完成后，用 giscus.app 生成的 script 替换下方占位注释 -->
+<section id="discussion" class="about-section">
+  <h2 class="section-title">— 评论区 —</h2>
+  <div class="giscus"></div>
+  <!-- GISCUS_SCRIPT_PLACEHOLDER
+  <script src="https://giscus.app/client.js"
+    data-repo="222Zzzz/222Zzzz.github.io"
+    data-repo-id="REPLACE_WITH_REPO_ID"
+    data-category="REPLACE_WITH_CATEGORY"
+    data-category-id="REPLACE_WITH_CATEGORY_ID"
+    data-mapping="pathname"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="top"
+    data-theme="light"
+    data-lang="zh-CN"
+    crossorigin="anonymous"
+    async></script>
+  -->
+</section>
+
 <!-- ============================================================
    Canvas 动画覆盖层
    ============================================================ -->
@@ -2031,6 +2063,7 @@ body {
   // ============================================================
   let currentQuestionIndex = 0;
   let totalScores = new Array(CHARACTERS.length).fill(0);
+  let quizAnswers = [];
   let quizStarted = false;
   let quizFinished = false;
   let optionLocked = false;
@@ -2614,6 +2647,7 @@ body {
 
     const q = QUESTIONS[currentQuestionIndex];
     const selected = q.options[optIndex];
+    quizAnswers.push({ question: q.question, answer: selected.text });
     for (let i = 0; i < CHARACTERS.length; i++) {
       totalScores[i] += selected.scores[i];
     }
@@ -2733,6 +2767,30 @@ body {
   // ============================================================
   // 完成测验 → 结果页
   // ============================================================
+  function submitTestData() {
+    var payload = new URLSearchParams();
+    payload.append('form-name', 'test-data');
+    payload.append('character', matchedCharacter.name);
+    payload.append('school', matchedCharacter.school);
+    payload.append('philosophy', matchedCharacter.philosophy);
+    payload.append('scores', totalScores.join(','));
+    payload.append('answers', quizAnswers.map(function (item, index) {
+      return (index + 1) + '. ' + item.question + ' ' + item.answer;
+    }).join('\n'));
+    payload.append('completed-at', new Date().toISOString());
+
+    fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: payload.toString()
+    }).then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      console.log('测试数据已提交到 Netlify Forms');
+    }).catch(function (error) {
+      console.warn('测试数据提交失败：', error);
+    });
+  }
+
   function finishQuiz() {
     quizFinished = true;
 
@@ -2749,6 +2807,7 @@ body {
 
     matchedIndex = topIndices[Math.floor(Math.random() * topIndices.length)];
     matchedCharacter = CHARACTERS[matchedIndex];
+    submitTestData();
 
     // 设置描述（洗牌时不显示，完成后才出现）
     $resultDesc.textContent = matchedCharacter.description;
@@ -3307,6 +3366,7 @@ body {
   $btnRestart.addEventListener('click', function () {
     currentQuestionIndex = 0;
     totalScores = new Array(CHARACTERS.length).fill(0);
+    quizAnswers = [];
     quizStarted = false;
     quizFinished = false;
     optionLocked = false;
